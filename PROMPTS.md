@@ -23,3 +23,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   ajout des anneaux `focus-visible` sur `Button`/`Input` (oubliés par l'IA).
 - **Rejeté :** dépendance Radix UI suggérée — inutile à la phase 1, on garde des
   primitives HTML natives (meilleur contrôle de l'accessibilité, bundle plus léger).
+
+### [IA] Primitives de formulaire et de tableau
+- **Prompt :** « Ajoute `Select`, `Checkbox`, `Radio`, `Field` (libellé) et un
+  `Table` composé (Table/THead/TBody/Tr/Th/Td), même style que le reste. »
+- **Accepté :** API composée du `Table` (réutilisable par Statistiques et POI),
+  `Field` qui factorise le libellé des filtres.
+- **Modifié :** `Checkbox`/`Radio` enveloppés dans un `<label>` cliquable avec
+  `htmlFor` (l'IA avait laissé l'input et le texte dissociés → mauvaise zone de clic
+  et lien label/input absent) ; ajout de `accent-primary` pour la couleur native.
+- **Rejeté :** wrapper `<div role="table">` proposé — on garde un vrai `<table>`
+  sémantique (tri et lecteurs d'écran), conforme à C1.
