@@ -34,3 +34,16 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   et lien label/input absent) ; ajout de `accent-primary` pour la couleur native.
 - **Rejeté :** wrapper `<div role="table">` proposé — on garde un vrai `<table>`
   sémantique (tri et lecteurs d'écran), conforme à C1.
+
+### [IA] Gabarit global et navigation accessible
+- **Prompt :** « Crée le layout : `Header` (logo + nav + boutons auth), `Footer`,
+  `Container` (max 1280 px), `SkipLink`, `Layout` avec `Outlet`. HTML5 sémantique,
+  état actif/hover sur les liens. »
+- **Accepté :** repère `<header>/<main>/<footer>`, `Container` à 1280 px (T1.4),
+  `navItems` centralisé pour éviter la duplication header/mobile.
+- **Modifié :** ajout du `SkipLink` + `<main id tabIndex={-1}>` (l'IA n'avait pas
+  prévu d'évitement clavier) ; `aria-current` laissé à `NavLink` (le défaut pose
+  déjà `page`, le forcer cassait l'info) ; boutons auth passés en `aria-disabled`
+  (fonctionnalité de phase 3, pas un lien mort).
+- **Rejeté :** menu hamburger immédiat — reporté à T3 (responsive) pour garder cette
+  étape centrée sur la structure ; la nav reste utilisable en `flex-wrap`.
