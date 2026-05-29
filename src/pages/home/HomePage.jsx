@@ -1,10 +1,11 @@
-import PageHeader from "../../components/common/PageHeader.jsx";
+import HeroSection from "./components/HeroSection.jsx";
+import FeatureGrid from "./components/FeatureGrid.jsx";
 
 export default function HomePage() {
   return (
-    <PageHeader
-      title="MTL Vélo"
-      description="Explorez le réseau cyclable, les compteurs et les points d'intérêt de Montréal."
-    />
+    <div className="flex flex-col gap-10">
+      <HeroSection />
+      <FeatureGrid />
+    </div>
   );
 }

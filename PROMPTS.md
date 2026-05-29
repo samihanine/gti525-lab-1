@@ -58,3 +58,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   l'IA avait gardés en double ; routes réordonnées pour suivre l'ordre du menu.
 - **Rejeté :** un `index.js` barrel par dossier — superflu ici, imports directs plus
   lisibles pour une petite base.
+
+### [IA] Accueil : hero + grille de fonctionnalités
+- **Prompt :** « Page d'accueil : hero dégradé vert avec titre/sous-titre, puis une
+  grille de cartes cliquables vers Réseau, Statistiques, POI, Assistant. »
+- **Accepté :** hero `bg-gradient-to-br from-primary to-secondary`, grille de `Card`
+  enveloppées dans des `Link` (anneau de focus sur le lien).
+- **Modifié :** retrait des statistiques chiffrées en dur proposées par l'IA — les
+  vrais chiffres viendront des données (T2), pas de valeurs inventées ; textes des
+  cartes alignés sur les fonctionnalités réellement prévues en phase 1.
+- **Rejeté :** images d'illustration distantes (poids + dépendance réseau) ; on
+  reste sur un hero typographique.
