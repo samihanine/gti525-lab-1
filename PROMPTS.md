@@ -47,3 +47,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   (fonctionnalité de phase 3, pas un lien mort).
 - **Rejeté :** menu hamburger immédiat — reporté à T3 (responsive) pour garder cette
   étape centrée sur la structure ; la nav reste utilisable en `flex-wrap`.
+
+### [IA] Organisation par dossier + gabarit des pages de données
+- **Prompt :** « Organise les 6 pages en dossiers (`pages/<page>/`), crée
+  `PageHeader`, `StatCard`, `DataPageLayout` (filtres à gauche, contenu à droite) et
+  `FilterPanel`. Mets des shells propres et branche le routage. »
+- **Accepté :** un dossier par page (extensible avec des sous-composants en T2/T3),
+  `DataPageLayout` en grille `[280px_minmax(0,1fr)]` qui empile sous `lg` (T1.4).
+- **Modifié :** suppression de l'ancien `PagePlaceholder` et des fichiers plats que
+  l'IA avait gardés en double ; routes réordonnées pour suivre l'ordre du menu.
+- **Rejeté :** un `index.js` barrel par dossier — superflu ici, imports directs plus
+  lisibles pour une petite base.
