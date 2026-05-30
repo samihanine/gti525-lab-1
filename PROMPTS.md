@@ -24,6 +24,17 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 - **Rejeté :** `XMLHttpRequest` et un parseur « split(',') » naïf proposés — cassent
   sur les champs entre guillemets ; on garde `fetch` + parseur caractère par caractère.
 
+### [IA] Tableau des compteurs + pastilles de statut
+- **Prompt :** « Page Statistiques : charge les compteurs et affiche-les dans un
+  tableau (ID, Nom, Statut, Année, Arrondissement) avec un badge de statut. »
+- **Accepté :** `CountersTable` bâti sur le `Table` du design system, `StatusBadge`
+  réutilisable, `<caption>` en `sr-only` et `DataState` pour loading/erreur/vide.
+- **Modifié :** mapping des statuts par expression régulière (« Inactif_Déplacé »,
+  « En maintenance » mal gérés par le `switch` exact de l'IA) ; comptage des lignes
+  affiché au-dessus du tableau.
+- **Rejeté :** colonnes lat/long brutes dans le tableau — bruit visuel ; conservées
+  uniquement dans les données pour le futur bouton « Voir sur la carte ».
+
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible
