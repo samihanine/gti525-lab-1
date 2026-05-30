@@ -10,6 +10,20 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 
 ---
 
+## Maissane T. — T2 · Chargement et affichage des données
+
+### [IA] Infrastructure de chargement (CSV/JSON) + enrichissement des compteurs
+- **Prompt :** « Crée un parseur CSV (guillemets gérés), un hook `useDataset`
+  (fetch + transform + état loading/error) et les modules `compteurs`, `poi`,
+  `territoires`. Les compteurs doivent avoir un arrondissement pour le filtre. »
+- **Accepté :** parseur tolérant aux guillemets/virgules, hook générique avec
+  annulation (`cancelled`) et gestion d'erreur (C3), un module par jeu de données.
+- **Modifié :** `compteurs.csv` n'a pas d'arrondissement → ajout d'une jointure
+  spatiale **hors ligne** (point-in-polygon avec `territoires.geojson`) pour générer
+  une colonne `Arrondissement`, plutôt que de charger 1 Mo de polygones côté client.
+- **Rejeté :** `XMLHttpRequest` et un parseur « split(',') » naïf proposés — cassent
+  sur les champs entre guillemets ; on garde `fetch` + parseur caractère par caractère.
+
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible
