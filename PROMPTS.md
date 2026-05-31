@@ -35,6 +35,15 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 - **Rejeté :** colonnes lat/long brutes dans le tableau — bruit visuel ; conservées
   uniquement dans les données pour le futur bouton « Voir sur la carte ».
 
+### [IA] Tableau des points d'intérêt
+- **Prompt :** « Page Points d'intérêt : tableau Type / Nom du lieu / Arrondissement
+  / Intersection à partir des fontaines. »
+- **Accepté :** `PoiTable` réutilisant le `Table` et un `Badge` outline pour le type.
+- **Modifié :** valeurs manquantes remplacées par « — » au mapping (certaines
+  intersections sont vides dans le CSV) pour éviter des cellules vides.
+- **Rejeté :** pagination immédiate proposée par l'IA — reportée à T3 (avec les
+  filtres) ; ici on valide d'abord l'affichage complet des 848 fontaines.
+
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible

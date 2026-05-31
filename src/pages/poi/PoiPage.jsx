@@ -1,9 +1,13 @@
 import PageHeader from "../../components/common/PageHeader.jsx";
 import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
-import { Card, CardContent } from "../../components/ui/Card.jsx";
+import DataState from "../../components/common/DataState.jsx";
+import { usePoi } from "../../data/poi.js";
+import PoiTable from "./components/PoiTable.jsx";
 
 export default function PoiPage() {
+  const { data: poi, loading, error } = usePoi();
+
   return (
     <>
       <PageHeader
@@ -17,9 +21,14 @@ export default function PoiPage() {
           </FilterPanel>
         }
       >
-        <Card>
-          <CardContent className="text-muted">Liste des points d'intérêt à venir.</CardContent>
-        </Card>
+        <DataState loading={loading} error={error} isEmpty={poi?.length === 0} label="points d'intérêt">
+          {poi && (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">{poi.length} points d'intérêt</p>
+              <PoiTable rows={poi} />
+            </div>
+          )}
+        </DataState>
       </DataPageLayout>
     </>
   );
