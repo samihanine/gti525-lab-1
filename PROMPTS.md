@@ -44,6 +44,18 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 - **Rejeté :** pagination immédiate proposée par l'IA — reportée à T3 (avec les
   filtres) ; ici on valide d'abord l'affichage complet des 848 fontaines.
 
+### [IA] Statistiques du réseau (T2.6) + chiffres de l'accueil
+- **Prompt :** « À partir du réseau, calcule et affiche le nombre total de pistes
+  et la longueur cumulée (km), avec un détail par type. Mets les vrais chiffres sur
+  l'accueil. »
+- **Accepté :** `computeStats` (réducteur unique sur les segments), `NetworkStats`
+  (cartes + tableau par type), placeholder de carte explicite pour la phase 2.
+- **Modifié :** au lieu de charger le GeoJSON de 11 Mo comme le proposait l'IA, on
+  précalcule une projection compacte (325 Ko) ; `formatKm`/`formatNumber` en `fr-CA`
+  pour des milliers lisibles.
+- **Rejeté :** chiffres « 8 088 / 970 km » copiés de la maquette — on affiche les
+  valeurs réellement calculées sur les données (9 485 segments, 1 102,2 km).
+
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible

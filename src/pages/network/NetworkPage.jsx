@@ -1,9 +1,20 @@
+import { useMemo } from "react";
 import PageHeader from "../../components/common/PageHeader.jsx";
 import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
-import { Card, CardContent } from "../../components/ui/Card.jsx";
+import DataState from "../../components/common/DataState.jsx";
+import { useReseau, computeStats } from "../../data/reseau.js";
+import NetworkStats from "./components/NetworkStats.jsx";
+import MapPlaceholder from "./components/MapPlaceholder.jsx";
 
 export default function NetworkPage() {
+  const { data, loading, error } = useReseau();
+
+  const stats = useMemo(
+    () => (data ? computeStats(data, data.rows) : null),
+    [data],
+  );
+
   return (
     <>
       <PageHeader
@@ -17,9 +28,14 @@ export default function NetworkPage() {
           </FilterPanel>
         }
       >
-        <Card>
-          <CardContent className="text-muted">Statistiques du réseau à venir.</CardContent>
-        </Card>
+        <DataState loading={loading} error={error} label="segments du réseau">
+          {stats && (
+            <div className="flex flex-col gap-6">
+              <NetworkStats stats={stats} />
+              <MapPlaceholder />
+            </div>
+          )}
+        </DataState>
       </DataPageLayout>
     </>
   );
