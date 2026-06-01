@@ -1,21 +1,43 @@
-import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.jsx";
+import { Table, THead, TBody, Tr, Td } from "../../../components/ui/Table.jsx";
+import SortableTh from "../../../components/common/SortableTh.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import { useSortableData } from "../../../hooks/useSortableData.js";
+
+const columns = [
+  { key: "id", label: "ID" },
+  { key: "nom", label: "Nom" },
+  { key: "statut", label: "Statut" },
+  { key: "annee", label: "Année" },
+  { key: "arrondissement", label: "Arrondissement" },
+];
 
 export default function CountersTable({ rows }) {
+  const { sorted, sortKey, sortDir, requestSort } = useSortableData(rows, {
+    key: "nom",
+    dir: "asc",
+  });
+
   return (
     <Table>
-      <caption className="sr-only">Compteurs de passages cyclistes de Montréal</caption>
+      <caption className="sr-only">
+        Compteurs de passages cyclistes de Montréal (colonnes triables)
+      </caption>
       <THead>
         <Tr>
-          <Th>ID</Th>
-          <Th>Nom</Th>
-          <Th>Statut</Th>
-          <Th>Année</Th>
-          <Th>Arrondissement</Th>
+          {columns.map((c) => (
+            <SortableTh
+              key={c.key}
+              label={c.label}
+              sortKey={c.key}
+              activeKey={sortKey}
+              dir={sortDir}
+              onSort={requestSort}
+            />
+          ))}
         </Tr>
       </THead>
       <TBody>
-        {rows.map((c) => (
+        {sorted.map((c) => (
           <Tr key={c.id}>
             <Td className="font-mono text-xs text-muted">{c.id}</Td>
             <Td className="font-medium">{c.nom}</Td>

@@ -10,64 +10,6 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 
 ---
 
-## Maissane T. — T2 · Chargement et affichage des données
-
-### [IA] Infrastructure de chargement (CSV/JSON) + enrichissement des compteurs
-- **Prompt :** « Crée un parseur CSV (guillemets gérés), un hook `useDataset`
-  (fetch + transform + état loading/error) et les modules `compteurs`, `poi`,
-  `territoires`. Les compteurs doivent avoir un arrondissement pour le filtre. »
-- **Accepté :** parseur tolérant aux guillemets/virgules, hook générique avec
-  annulation (`cancelled`) et gestion d'erreur (C3), un module par jeu de données.
-- **Modifié :** `compteurs.csv` n'a pas d'arrondissement → ajout d'une jointure
-  spatiale **hors ligne** (point-in-polygon avec `territoires.geojson`) pour générer
-  une colonne `Arrondissement`, plutôt que de charger 1 Mo de polygones côté client.
-- **Rejeté :** `XMLHttpRequest` et un parseur « split(',') » naïf proposés — cassent
-  sur les champs entre guillemets ; on garde `fetch` + parseur caractère par caractère.
-
-### [IA] Tableau des compteurs + pastilles de statut
-- **Prompt :** « Page Statistiques : charge les compteurs et affiche-les dans un
-  tableau (ID, Nom, Statut, Année, Arrondissement) avec un badge de statut. »
-- **Accepté :** `CountersTable` bâti sur le `Table` du design system, `StatusBadge`
-  réutilisable, `<caption>` en `sr-only` et `DataState` pour loading/erreur/vide.
-- **Modifié :** mapping des statuts par expression régulière (« Inactif_Déplacé »,
-  « En maintenance » mal gérés par le `switch` exact de l'IA) ; comptage des lignes
-  affiché au-dessus du tableau.
-- **Rejeté :** colonnes lat/long brutes dans le tableau — bruit visuel ; conservées
-  uniquement dans les données pour le futur bouton « Voir sur la carte ».
-
-### [IA] Tableau des points d'intérêt
-- **Prompt :** « Page Points d'intérêt : tableau Type / Nom du lieu / Arrondissement
-  / Intersection à partir des fontaines. »
-- **Accepté :** `PoiTable` réutilisant le `Table` et un `Badge` outline pour le type.
-- **Modifié :** valeurs manquantes remplacées par « — » au mapping (certaines
-  intersections sont vides dans le CSV) pour éviter des cellules vides.
-- **Rejeté :** pagination immédiate proposée par l'IA — reportée à T3 (avec les
-  filtres) ; ici on valide d'abord l'affichage complet des 848 fontaines.
-
-### [IA] Statistiques du réseau (T2.6) + chiffres de l'accueil
-- **Prompt :** « À partir du réseau, calcule et affiche le nombre total de pistes
-  et la longueur cumulée (km), avec un détail par type. Mets les vrais chiffres sur
-  l'accueil. »
-- **Accepté :** `computeStats` (réducteur unique sur les segments), `NetworkStats`
-  (cartes + tableau par type), placeholder de carte explicite pour la phase 2.
-- **Modifié :** au lieu de charger le GeoJSON de 11 Mo comme le proposait l'IA, on
-  précalcule une projection compacte (325 Ko) ; `formatKm`/`formatNumber` en `fr-CA`
-  pour des milliers lisibles.
-- **Rejeté :** chiffres « 8 088 / 970 km » copiés de la maquette — on affiche les
-  valeurs réellement calculées sur les données (9 485 segments, 1 102,2 km).
-
-### [IA] Contenu « À propos » et assistant Vélobot (démo)
-- **Prompt :** « Remplis la page À propos (sources, technos, contexte, équipe) et
-  crée un assistant : bulles de chat, suggestions cliquables, champ + Envoyer,
-  réponses simulées. »
-- **Accepté :** structure en `Card` pour À propos, `ChatMessage`/`SuggestionChips`,
-  `getBotResponse` par mots-clés, `aria-live` sur le fil de discussion.
-- **Modifié :** réponses du bot reformulées pour annoncer clairement le « mode démo »
-  (l'IA inventait des chiffres de passages 2024 que nous n'avons pas) ; compteur de
-  caractères et `maxLength` ajoutés comme dans la maquette.
-- **Rejeté :** appel à une API externe d'IA suggéré — hors périmètre phase 1 et
-  source de fuite de clé ; on simule localement.
-
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible
@@ -127,3 +69,77 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   cartes alignés sur les fonctionnalités réellement prévues en phase 1.
 - **Rejeté :** images d'illustration distantes (poids + dépendance réseau) ; on
   reste sur un hero typographique.
+
+---
+
+## Maissane T. — T2 · Chargement et affichage des données
+
+### [IA] Infrastructure de chargement (CSV/JSON) + enrichissement des compteurs
+- **Prompt :** « Crée un parseur CSV (guillemets gérés), un hook `useDataset`
+  (fetch + transform + état loading/error) et les modules `compteurs`, `poi`,
+  `territoires`. Les compteurs doivent avoir un arrondissement pour le filtre. »
+- **Accepté :** parseur tolérant aux guillemets/virgules, hook générique avec
+  annulation (`cancelled`) et gestion d'erreur (C3), un module par jeu de données.
+- **Modifié :** `compteurs.csv` n'a pas d'arrondissement → ajout d'une jointure
+  spatiale **hors ligne** (point-in-polygon avec `territoires.geojson`) pour générer
+  une colonne `Arrondissement`, plutôt que de charger 1 Mo de polygones côté client.
+- **Rejeté :** `XMLHttpRequest` et un parseur « split(',') » naïf proposés — cassent
+  sur les champs entre guillemets ; on garde `fetch` + parseur caractère par caractère.
+
+### [IA] Tableau des compteurs + pastilles de statut
+- **Prompt :** « Page Statistiques : charge les compteurs et affiche-les dans un
+  tableau (ID, Nom, Statut, Année, Arrondissement) avec un badge de statut. »
+- **Accepté :** `CountersTable` bâti sur le `Table` du design system, `StatusBadge`
+  réutilisable, `<caption>` en `sr-only` et `DataState` pour loading/erreur/vide.
+- **Modifié :** mapping des statuts par expression régulière (« Inactif_Déplacé »,
+  « En maintenance » mal gérés par le `switch` exact de l'IA) ; comptage des lignes
+  affiché au-dessus du tableau.
+- **Rejeté :** colonnes lat/long brutes dans le tableau — bruit visuel ; conservées
+  uniquement dans les données pour le futur bouton « Voir sur la carte ».
+
+### [IA] Tableau des points d'intérêt
+- **Prompt :** « Page Points d'intérêt : tableau Type / Nom du lieu / Arrondissement
+  / Intersection à partir des fontaines. »
+- **Accepté :** `PoiTable` réutilisant le `Table` et un `Badge` outline pour le type.
+- **Modifié :** valeurs manquantes remplacées par « — » au mapping (certaines
+  intersections sont vides dans le CSV) pour éviter des cellules vides.
+- **Rejeté :** pagination immédiate proposée par l'IA — reportée à T3 (avec les
+  filtres) ; ici on valide d'abord l'affichage complet des 848 fontaines.
+
+### [IA] Statistiques du réseau (T2.6) + chiffres de l'accueil
+- **Prompt :** « À partir du réseau, calcule et affiche le nombre total de pistes
+  et la longueur cumulée (km), avec un détail par type. Mets les vrais chiffres sur
+  l'accueil. »
+- **Accepté :** `computeStats` (réducteur unique sur les segments), `NetworkStats`
+  (cartes + tableau par type), placeholder de carte explicite pour la phase 2.
+- **Modifié :** au lieu de charger le GeoJSON de 11 Mo comme le proposait l'IA, on
+  précalcule une projection compacte (325 Ko) ; `formatKm`/`formatNumber` en `fr-CA`
+  pour des milliers lisibles.
+- **Rejeté :** chiffres « 8 088 / 970 km » copiés de la maquette — on affiche les
+  valeurs réellement calculées sur les données (9 485 segments, 1 102,2 km).
+
+### [IA] Contenu « À propos » et assistant Vélobot (démo)
+- **Prompt :** « Remplis la page À propos (sources, technos, contexte, équipe) et
+  crée un assistant : bulles de chat, suggestions cliquables, champ + Envoyer,
+  réponses simulées. »
+- **Accepté :** structure en `Card` pour À propos, `ChatMessage`/`SuggestionChips`,
+  `getBotResponse` par mots-clés, `aria-live` sur le fil de discussion.
+- **Modifié :** réponses du bot reformulées pour annoncer clairement le « mode démo »
+  (l'IA inventait des chiffres de passages 2024 que nous n'avons pas) ; compteur de
+  caractères et `maxLength` ajoutés comme dans la maquette.
+- **Rejeté :** appel à une API externe d'IA suggéré — hors périmètre phase 1 et
+  source de fuite de clé ; on simule localement.
+
+---
+
+## Max Chmt — T3 · Tri, recherche, filtres, responsive, accessibilité
+
+### [IA] Tri des tableaux par colonne (aria-sort)
+- **Prompt :** « Rends le tableau des compteurs triable au clic sur l'en-tête, avec
+  bascule asc/desc et indicateur visuel. »
+- **Accepté :** hook `useSortableData` réutilisable + `SortableTh` ; comparateur
+  `localeCompare` avec option `numeric` (gère « 100003032 » et les accents).
+- **Modifié :** ajout de `aria-sort` (ascending/descending/none) que l'IA avait
+  oublié, et d'un vrai `<button>` dans le `<th>` (clic clavier + focus visible) au
+  lieu d'un `onClick` sur le `<th>`.
+- **Rejeté :** dépendance de tri externe — un comparateur de quelques lignes suffit.
