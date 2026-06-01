@@ -56,6 +56,18 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
 - **Rejeté :** chiffres « 8 088 / 970 km » copiés de la maquette — on affiche les
   valeurs réellement calculées sur les données (9 485 segments, 1 102,2 km).
 
+### [IA] Contenu « À propos » et assistant Vélobot (démo)
+- **Prompt :** « Remplis la page À propos (sources, technos, contexte, équipe) et
+  crée un assistant : bulles de chat, suggestions cliquables, champ + Envoyer,
+  réponses simulées. »
+- **Accepté :** structure en `Card` pour À propos, `ChatMessage`/`SuggestionChips`,
+  `getBotResponse` par mots-clés, `aria-live` sur le fil de discussion.
+- **Modifié :** réponses du bot reformulées pour annoncer clairement le « mode démo »
+  (l'IA inventait des chiffres de passages 2024 que nous n'avons pas) ; compteur de
+  caractères et `maxLength` ajoutés comme dans la maquette.
+- **Rejeté :** appel à une API externe d'IA suggéré — hors périmètre phase 1 et
+  source de fuite de clé ; on simule localement.
+
 ## Sami Hanine — T1 · Squelette, navigation, thème
 
 ### [IA] Socle du design system + thème accessible
