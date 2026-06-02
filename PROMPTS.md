@@ -154,3 +154,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   sur le champ pour le bouton d'effacement natif.
 - **Rejeté :** anti-rebond (debounce) sur la recherche — 78 lignes, le filtrage est
   instantané ; ajouter une dépendance/timer nuirait à la lisibilité.
+
+### [IA] Filtres POI (type, arrondissement, recherche) + pagination 20/page
+- **Prompt :** « Page POI : filtres type + arrondissement + recherche, et pagination
+  à 20 éléments par page (T2.5). »
+- **Accepté :** `PoiFilters`, `Pagination` réutilisable, types dérivés des données,
+  découpage `slice` par page.
+- **Modifié :** réinitialisation de la page à 1 à chaque changement de filtre
+  (l'IA laissait l'utilisateur sur une page hors limites → tableau vide) ; `current`
+  borné par `Math.min` pour la même raison.
+- **Rejeté :** liste paginée numérotée 1..43 — trop d'éléments (848 POI) ;
+  précédent/suivant + « page x sur y » reste lisible et accessible.
