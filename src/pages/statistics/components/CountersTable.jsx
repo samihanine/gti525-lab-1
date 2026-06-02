@@ -1,6 +1,7 @@
-import { Table, THead, TBody, Tr, Td } from "../../../components/ui/Table.jsx";
+import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.jsx";
 import SortableTh from "../../../components/common/SortableTh.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import MapLink from "../../../components/common/MapLink.jsx";
 import { useSortableData } from "../../../hooks/useSortableData.js";
 
 const columns = [
@@ -34,6 +35,7 @@ export default function CountersTable({ rows }) {
               onSort={requestSort}
             />
           ))}
+          <Th>Actions</Th>
         </Tr>
       </THead>
       <TBody>
@@ -46,6 +48,9 @@ export default function CountersTable({ rows }) {
             </Td>
             <Td>{c.annee ?? "—"}</Td>
             <Td>{c.arrondissement}</Td>
+            <Td>
+              <MapLink lat={c.lat} lng={c.lng} />
+            </Td>
           </Tr>
         ))}
       </TBody>

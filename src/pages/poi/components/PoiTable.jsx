@@ -1,5 +1,6 @@
 import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.jsx";
 import Badge from "../../../components/ui/Badge.jsx";
+import MapLink from "../../../components/common/MapLink.jsx";
 
 export default function PoiTable({ rows }) {
   return (
@@ -11,6 +12,7 @@ export default function PoiTable({ rows }) {
           <Th>Nom du lieu</Th>
           <Th>Arrondissement</Th>
           <Th>Intersection</Th>
+          <Th>Actions</Th>
         </Tr>
       </THead>
       <TBody>
@@ -22,6 +24,9 @@ export default function PoiTable({ rows }) {
             <Td className="font-medium">{p.nom}</Td>
             <Td>{p.arrondissement}</Td>
             <Td className="text-muted">{p.intersection}</Td>
+            <Td>
+              <MapLink lat={p.lat} lng={p.lng} />
+            </Td>
           </Tr>
         ))}
       </TBody>

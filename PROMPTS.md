@@ -165,3 +165,15 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   borné par `Math.min` pour la même raison.
 - **Rejeté :** liste paginée numérotée 1..43 — trop d'éléments (848 POI) ;
   précédent/suivant + « page x sur y » reste lisible et accessible.
+
+### [IA] Filtres du réseau en direct + bouton « Voir sur la carte »
+- **Prompt :** « Sur Réseau, filtre les segments par type de voie (cases), saison
+  (radios) et arrondissement, et recalcule le total/longueur en direct. Ajoute un
+  bouton "Voir sur la carte" (OpenStreetMap) aux tableaux compteurs et POI. »
+- **Accepté :** filtrage `useMemo` sur les segments puis `computeStats` recalculé,
+  `MapLink` mutualisé ouvrant OSM, `selectedTypes` géré en `Set`.
+- **Modifié :** `MapLink` durci (`Number.isFinite`, `rel="noopener noreferrer"`,
+  `aria-label` annonçant le nouvel onglet) — l'IA ouvrait un onglet sans `noopener`
+  (faille tabnabbing) ; initialisation paresseuse des types cochés (tous par défaut).
+- **Rejeté :** intégration immédiate de Leaflet — c'est la phase 2 ; on garde le
+  placeholder et on prépare la sélection.
