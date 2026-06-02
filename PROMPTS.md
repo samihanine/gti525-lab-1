@@ -143,3 +143,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   oublié, et d'un vrai `<button>` dans le `<th>` (clic clavier + focus visible) au
   lieu d'un `onClick` sur le `<th>`.
 - **Rejeté :** dépendance de tri externe — un comparateur de quelques lignes suffit.
+
+### [IA] Recherche par nom + filtre arrondissement (Statistiques)
+- **Prompt :** « Ajoute dans le panneau de gauche une recherche par nom et un menu
+  arrondissement (depuis territoires) filtrant les compteurs en direct, + Effacer. »
+- **Accepté :** `ArrondissementSelect` mutualisé (sera réutilisé par POI), filtrage
+  `useMemo` combinant recherche + arrondissement, bouton de réinitialisation.
+- **Modifié :** ajout d'un compteur de résultats `aria-live` et d'un message
+  « aucun résultat » (l'IA renvoyait un tableau vide silencieux) ; `type="search"`
+  sur le champ pour le bouton d'effacement natif.
+- **Rejeté :** anti-rebond (debounce) sur la recherche — 78 lignes, le filtrage est
+  instantané ; ajouter une dépendance/timer nuirait à la lisibilité.
