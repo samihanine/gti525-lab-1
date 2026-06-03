@@ -177,3 +177,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   (faille tabnabbing) ; initialisation paresseuse des types cochés (tous par défaut).
 - **Rejeté :** intégration immédiate de Leaflet — c'est la phase 2 ; on garde le
   placeholder et on prépare la sélection.
+
+### [IA] Menu mobile responsive + accessibilité clavier
+- **Prompt :** « Rends la navigation responsive : menu hamburger sous lg, panneau
+  déroulant, et soigne l'accessibilité clavier. »
+- **Accepté :** bascule `lg:hidden`, panneau mobile, `Nav` réutilisé en mode vertical,
+  fermeture au clic sur un lien.
+- **Modifié :** ajout de `aria-expanded`/`aria-controls`/`aria-label` sur le bouton
+  (l'IA livrait une icône sans état annoncé) ; icône en `aria-hidden` ; conservation
+  du lien d'évitement et des anneaux `focus-visible` déjà posés en T1.
+- **Rejeté :** librairie de menu (Headless UI) — un `useState` + `lg:hidden` suffit,
+  zéro dépendance supplémentaire.
