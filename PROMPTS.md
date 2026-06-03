@@ -188,3 +188,14 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   du lien d'évitement et des anneaux `focus-visible` déjà posés en T1.
 - **Rejeté :** librairie de menu (Headless UI) — un `useState` + `lg:hidden` suffit,
   zéro dépendance supplémentaire.
+
+### [IA] Documentation des contrastes WCAG + README
+- **Prompt :** « Vérifie les contrastes du thème et documente-les (tableau hex +
+  ratios) dans DEMARCHE ; complète le README (lancement, structure, données). »
+- **Accepté :** tableau des couples couleur/ratio, synthèse des mesures
+  d'accessibilité, README avec arborescence et description des données.
+- **Modifié :** ratios **recalculés** plutôt que repris des estimations de l'IA
+  (toutes les valeurs sont ≥ 6:1, vérifiées par la formule WebAIM) ; mention
+  explicite de l'enrichissement hors ligne des compteurs.
+- **Rejeté :** se contenter d'écrire « contrastes conformes » — l'énoncé (R3) attend
+  des codes hex et des ratios précis, on les liste donc un par un.

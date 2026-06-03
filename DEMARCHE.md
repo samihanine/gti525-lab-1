@@ -39,6 +39,28 @@ Le travail est mené sur trois branches successives (`feature/t1…`, `feature/t
   (thème par tokens `@theme`, cohérence visuelle) + un petit design system maison
   façon shadcn (`cva` + `cn`) plutôt qu'une librairie lourde.
 
-### Accessibilité
+### Accessibilité (WCAG 2.1 AA)
 
-_Section complétée en fin de phase (contrastes WCAG, navigation clavier)._
+**Palette et contrastes** (vérifiés par calcul du ratio, méthode WebAIM) :
+
+| Usage | Premier plan | Arrière-plan | Ratio | Verdict |
+|-------|--------------|--------------|------:|---------|
+| Texte courant | `#15211c` | `#f5f7f6` | 15,4:1 | AAA |
+| Texte sur carte | `#15211c` | `#ffffff` | 16,6:1 | AAA |
+| Texte des boutons primaires | `#ffffff` | `#15653f` | 7,1:1 | AAA |
+| Liens / titres verts | `#15653f` | `#ffffff` | 7,1:1 | AAA |
+| Texte secondaire (muted) | `#51625b` | `#f5f7f6` | 6,0:1 | AA+ |
+| Badge « Actif » | `#15653f` | `#e3f3ea` | 6,2:1 | AA+ |
+| Badge « Maintenance » | `#7a4e00` | `#fbecd2` | 6,2:1 | AA+ |
+| Badge neutre | `#3f4a45` | `#eceff0` | 8,0:1 | AAA |
+
+Tous les couples ≥ 4,5:1 (seuil AA pour le texte normal).
+
+**Autres mesures :**
+
+- HTML5 sémantique : `header`, `nav`, `main`, `footer`, `section`, `table`/`caption`.
+- Lien d'évitement « Aller au contenu principal » + `main` focalisable.
+- Navigation clavier : tous les contrôles sont des `button`/`a`/`input` natifs avec
+  un anneau `focus-visible` visible ; tri des colonnes via `<button>` + `aria-sort`.
+- États dynamiques annoncés : `aria-live` sur les compteurs de résultats et la
+  pagination, `aria-expanded`/`aria-controls` sur le menu mobile.
