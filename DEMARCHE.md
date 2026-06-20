@@ -1,4 +1,6 @@
-# Journal de démarche — MTL Vélo (Phase 1)
+# Journal de démarche — MTL Vélo
+
+# Phase 1 — Conception de la frontale
 
 ## Parcours choisi
 
@@ -64,3 +66,42 @@ Tous les couples ≥ 4,5:1 (seuil AA pour le texte normal).
   un anneau `focus-visible` visible ; tri des colonnes via `<button>` + `aria-sort`.
 - États dynamiques annoncés : `aria-live` sur les compteurs de résultats et la
   pagination, `aria-expanded`/`aria-controls` sur le menu mobile.
+
+# Phase 2 — Cartographie et API dorsale
+
+## Parcours (T5.1)
+
+L'équipe **conserve le parcours augmenté par l'IA** déclaré à la phase 1.
+Justification : la dorsale introduit des risques nouveaux (injection SQL,
+validation des entrées, fuite d'erreurs) sur lesquels la relecture critique du
+code généré est précisément la compétence que nous voulons travailler. Les
+vérifications de sécurité sont tracées entrée par entrée dans `PROMPTS.md`
+(rubrique « Revue critique »).
+
+La répartition de la phase 2 est décrite dans la section « Équipe » ci-dessous ;
+les décisions techniques sont consignées dans les rubriques « Dorsale » et
+« Frontale » qui suivent, au fil des commits.
+
+## Équipe et répartition — phase 2
+
+| Membre | Bloc | Tâches principales |
+|--------|------|--------------------|
+| Maissane T. | B1 | Socle dorsal (serveur, base SQLite, modèles) et carte du réseau (T1, T4.1) |
+| Max Chmt | B2 | API REST `/gti525/v1`, validation, gestion d'erreurs, graphique des passages, tests (T4.2-T4.4, T2.2) |
+| Sami Hanine | B3 | Bascule de la frontale sur l'API, modales cartes, sélection d'arrondissement (T2.1, T2.3, T3) |
+
+Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b2…`,
+`feature/p2-b3…`), chacune prolongeant la précédente, fusionnées dans `main`.
+
+## Décisions techniques — Dorsale
+
+### Serveur : Node.js + Express 5, un seul processus sur le port 8080
+
+- **Intention :** répondre à T4.1 (frontale servie sur `http://localhost:8080/`,
+  même origine, pas de CORS) et préparer l'API `/gti525/v1`.
+- **Alternatives :** deux serveurs (Vite en prod + API séparée avec CORS) —
+  rejeté, contraire à l'énoncé ; cadriciel Fastify — écarté, Express est vu en
+  cours (7-8) et sera utilisé à l'examen.
+- **Choix retenu :** Express sert `dist/` (build Vite) et l'API. En
+  développement, Vite proxifie `/gti525` vers le port 8080 pour conserver la
+  même origine qu'en production.

@@ -199,3 +199,31 @@ qui a été **accepté**, **modifié** ou **rejeté**, avec la justification cri
   explicite de l'enrichissement hors ligne des compteurs.
 - **Rejeté :** se contenter d'écrire « contrastes conformes » — l'énoncé (R3) attend
   des codes hex et des ratios précis, on les liste donc un par un.
+
+---
+
+# Phase 2 — Cartographie et API dorsale
+
+**Outil :** Cursor · **Modèle :** Claude (mode Composer)
+
+Rubriques imposées par T5.A.1 : **Frontale**, **Dorsale** et **Revue
+critique**. Chaque entrée reste rattachée à un commit `[IA]`. Pour le code
+dorsal, la justification mentionne explicitement les vérifications de
+sécurité : paramètres liés, validation des entrées, absence de fuite d'erreur.
+
+## Dorsale
+
+### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
+- **Prompt :** « Crée `server/index.js` en ESM : un serveur Express qui sert le
+  build Vite (`dist/`) sur http://localhost:8080 avec retour SPA vers
+  index.html. Ajoute les scripts npm (`start`, `dev:api`) et le proxy Vite
+  `/gti525` pour le développement. »
+- **Accepté :** structure ESM (comme les cours 7-8), `express.static`, port
+  configurable par variable d'environnement, proxy Vite.
+- **Modifié :** le retour SPA proposé utilisait `app.get("*", …)`, qui lève
+  `TypeError: Missing parameter name` avec Express 5 (nouveau parseur
+  path-to-regexp) → remplacé par un middleware final ; ajout d'une réponse 503
+  explicite quand `dist/` n'existe pas encore (plutôt qu'un `ENOENT` brut qui
+  fuiterait un chemin serveur).
+- **Rejeté :** configuration `cors()` suggérée par l'IA — inutile et contraire
+  à T4.1 (politique d'origine identique) ; le proxy Vite couvre le dev.

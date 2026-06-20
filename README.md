@@ -20,7 +20,21 @@ bun install
 bun run dev
 ```
 
-L'application est servie sur `http://localhost:5173`.
+L'application est servie sur `http://localhost:5173`. Les appels `/gti525`
+sont proxifiés vers le serveur dorsal (à démarrer en parallèle) :
+
+```bash
+bun run dev:api
+```
+
+## Serveur (phase 2)
+
+Le serveur Express sert la frontale construite et l'API sur
+`http://localhost:8080/` :
+
+```bash
+bun run start   # vite build + node server/index.js
+```
 
 ## Build de production
 
