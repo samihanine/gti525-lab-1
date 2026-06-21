@@ -244,3 +244,21 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
 - **Rejeté :** proposition de versionner la base `.db` « pour simplifier la
   démo » — la base se régénère depuis les CSV versionnés ; on l'ignore dans
   Git et on documente `db:import` dans le README.
+
+### [IA] Modèles dorsaux : compteurs (CSV) et passages (SQL agrégé) (Maissane)
+- **Prompt :** « Pose la couche modèle du cours 8 dans `server/models/` :
+  `db.js` (connexion SQLite), `compteurs.js` (liste chargée au démarrage
+  depuis compteurs.csv, indexée par id) et `passages.js` (passages agrégés
+  par jour pour un compteur entre deux dates, calculés PAR LA BASE, requête
+  paramétrée). Aucune dépendance à Express dans les modèles. »
+- **Accepté :** séparation modèle/contrôleur du cours, `Map` par id,
+  réutilisation du `parseCsv` de la phase 1 côté serveur (même module ESM,
+  zéro duplication), connexion en lecture seule.
+- **Modifié :** l'IA filtrait avec `WHERE date(date_heure) >= ?`, ce qui
+  neutralise l'index `(id_compteur, date_heure)` → réécrit en comparaison de
+  chaînes sur les bornes (`00:00:00` / `23:59:59`, comme au cours 9) ; message
+  d'erreur explicite « exécutez db:import » si la base est absente, au lieu du
+  `SqliteError` brut.
+- **Rejeté :** un ORM (Prisma) proposé « pour aller plus vite » — une seule
+  requête SQL, la dépendance ne se justifie pas et l'énoncé attend du SQL
+  paramétré visible et défendable.
