@@ -227,3 +227,20 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   fuiterait un chemin serveur).
 - **Rejeté :** configuration `cors()` suggérée par l'IA — inutile et contraire
   à T4.1 (politique d'origine identique) ; le proxy Vite couvre le dev.
+
+### [IA] Import SQLite des passages 2022-2026 (Maissane)
+- **Prompt :** « Réimplémente `data/import_sqlite.py` en Node avec
+  better-sqlite3 : même table `comptage_velo`, import des 5 CSV
+  (~2 M de lignes), et un index utile pour filtrer par compteur et par
+  période. Le script doit être relançable. »
+- **Accepté :** DROP/CREATE pour l'idempotence, index composé
+  `(id_compteur, date_heure)`, WAL, découpage CSV simple (3 colonnes sans
+  guillemets — le parseur complet de la phase 1 serait du sur-coût).
+- **Modifié :** l'IA insérait ligne par ligne avec `await db.run(…)` — cette
+  API n'existe pas dans better-sqlite3 (elle vient du paquet `sqlite3`
+  asynchrone) : **hallucination documentée**, remplacée par
+  `prepare()` + `db.transaction()` (import en ~10 s au lieu de plusieurs
+  minutes).
+- **Rejeté :** proposition de versionner la base `.db` « pour simplifier la
+  démo » — la base se régénère depuis les CSV versionnés ; on l'ignore dans
+  Git et on documente `db:import` dans le README.

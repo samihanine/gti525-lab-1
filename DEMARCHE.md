@@ -105,3 +105,18 @@ Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b
 - **Choix retenu :** Express sert `dist/` (build Vite) et l'API. En
   développement, Vite proxifie `/gti525` vers le port 8080 pour conserver la
   même origine qu'en production.
+
+### Base de données : SQLite (better-sqlite3), schéma du script fourni
+
+- **Intention :** stocker ~2 M de passages horaires et déléguer le filtrage et
+  l'agrégation à la base (T4.2).
+- **Alternatives :** MariaDB en conteneur (vu au cours 9) — plus lourd à
+  installer et à démontrer pour un besoin mono-poste ; MongoDB — inadapté à
+  des agrégations SQL simples sur un schéma stable.
+- **Choix retenu :** SQLite, explicitement proposé par l'énoncé, avec le
+  pilote `better-sqlite3` (API synchrone simple, requêtes préparées et
+  paramètres liés). Table `comptage_velo` identique au script Python fourni,
+  plus un index `(id_compteur, date_heure)` : la route « passages » filtre
+  toujours sur ce couple. Les CSV sources restent versionnés dans `data/`
+  (hors de `public/` : 64 Mo n'ont pas à être servis au navigateur ni copiés
+  dans le build) ; la base se régénère avec `bun run db:import`.

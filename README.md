@@ -36,6 +36,19 @@ Le serveur Express sert la frontale construite et l'API sur
 bun run start   # vite build + node server/index.js
 ```
 
+## Base de données (phase 2)
+
+Les passages horaires 2022-2026 (`data/comptage_velo_*.csv`) sont importés
+dans une base SQLite (`data/comptage_velo.db`, non versionnée) :
+
+```bash
+bun run db:import
+```
+
+Le script `scripts/import-db.js` réimplémente en Node le script Python fourni
+avec l'énoncé (`data/import_sqlite.py`, conservé pour référence) : même table
+`comptage_velo`, avec en plus un index `(id_compteur, date_heure)`.
+
 ## Build de production
 
 ```bash
