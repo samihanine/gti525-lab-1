@@ -120,3 +120,18 @@ Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b
   toujours sur ce couple. Les CSV sources restent versionnés dans `data/`
   (hors de `public/` : 64 Mo n'ont pas à être servis au navigateur ni copiés
   dans le build) ; la base se régénère avec `bun run db:import`.
+
+## Décisions techniques — Frontale
+
+### Cartographie : Leaflet « brut », enveloppé dans une primitive maison
+
+- **Intention :** afficher le réseau (T1), les cartes modales (T2) et les
+  territoires cliquables (T3) avec une seule bibliothèque.
+- **Alternatives :** react-leaflet (intégration déclarative, mais une
+  dépendance de plus et un cycle de vie masqué) ; OpenLayers / MapBox (plus
+  lourds, MapBox exige une clé).
+- **Choix retenu :** Leaflet seul (open source, léger, GeoJSON natif) derrière
+  `LeafletMap`, une enveloppe React de ~30 lignes : création au montage,
+  destruction au démontage, instance exposée au parent qui gère ses couches
+  dans ses effets. Cohérent avec la ligne de la phase 1 : primitives maison
+  plutôt que librairies d'intégration.

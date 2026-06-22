@@ -211,6 +211,26 @@ critique**. Chaque entrée reste rattachée à un commit `[IA]`. Pour le code
 dorsal, la justification mentionne explicitement les vérifications de
 sécurité : paramètres liés, validation des entrées, absence de fuite d'erreur.
 
+## Frontale
+
+### [IA] Carte Leaflet du réseau et pistes colorées par catégorie (Maissane)
+- **Prompt :** « Intègre Leaflet (sans react-leaflet) : une enveloppe
+  `LeafletMap` (init dans useEffect, destroy au démontage, instance exposée
+  au parent) et une `NetworkMap` qui trace le GeoJSON du réseau avec une
+  couleur par catégorie selon ce tableau [annexe 1 collée]. Catégorise les
+  segments dans un module `lib/categories.js` réutilisable. »
+- **Accepté :** enveloppe minimaliste `onMap` (le parent gère ses couches dans
+  ses effets), catégorisation au chargement (une passe, mémorisée avec les
+  données), fond OpenStreetMap avec attribution.
+- **Modifié :** le mappage proposé classait en « voie protégée » des segments
+  REV (l'IA avait ignoré la clause d'exclusion `REV_AVANCEMENT_CODE ∉ {EV,
+  PE, TR}` de l'annexe) → le test REV passe en premier ; `TYPE_VOIE_CODE`
+  converti en nombre (chaîne dans le GeoJSON, l'IA comparait `=== 5`).
+- **Rejeté :** react-leaflet — une enveloppe de 30 lignes suffit, on garde le
+  contrôle du cycle de vie (même logique que le rejet de Radix en phase 1) ;
+  segments hors annexe affichés en gris — non, la légende doit rester
+  exhaustive, on ne trace que les 4 catégories.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)

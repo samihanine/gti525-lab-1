@@ -3,14 +3,15 @@ import PageHeader from "../../components/common/PageHeader.jsx";
 import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
 import DataState from "../../components/common/DataState.jsx";
-import { useReseau, computeStats } from "../../data/reseau.js";
+import { useReseau, useReseauGeo, computeStats } from "../../data/reseau.js";
 import { useTerritoires } from "../../data/territoires.js";
 import NetworkStats from "./components/NetworkStats.jsx";
 import NetworkFilters from "./components/NetworkFilters.jsx";
-import MapPlaceholder from "./components/MapPlaceholder.jsx";
+import NetworkMap from "./components/NetworkMap.jsx";
 
 export default function NetworkPage() {
   const { data, loading, error } = useReseau();
+  const geo = useReseauGeo();
   const { data: territoires } = useTerritoires();
 
   const allTypes = useMemo(() => (data ? data.types.map((_, i) => i) : []), [data]);
@@ -80,8 +81,10 @@ export default function NetworkPage() {
         <DataState loading={loading} error={error} label="segments du réseau">
           {stats && (
             <div className="flex flex-col gap-6">
+              <DataState loading={geo.loading} error={geo.error} label="pistes de la carte">
+                <NetworkMap features={geo.data ?? []} />
+              </DataState>
               <NetworkStats stats={stats} />
-              <MapPlaceholder />
             </div>
           )}
         </DataState>

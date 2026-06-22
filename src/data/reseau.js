@@ -1,12 +1,10 @@
 import { useDataset } from "../hooks/useDataset.js";
+import { categoriser } from "../lib/categories.js";
 
 /**
- * Réseau cyclable. Le GeoJSON source (~11 Mo, 9 485 segments) est trop lourd pour
- * le client en phase 1 : on charge une projection compacte
- * (public/data/reseau_segments.json) ne gardant que les champs utiles au calcul
- * des statistiques et aux filtres. Chaque ligne = [arrondissement, indexType,
- * 4saisons(0/1), protégé(0/1), longueur(m)]. La carte consommera le GeoJSON
- * complet en phase 2.
+ * Réseau cyclable. La projection compacte de la phase 1 (reseau_segments.json)
+ * reste utilisée par les statistiques ; la carte (phase 2) consomme le GeoJSON
+ * complet, dont les segments sont catégorisés selon l'annexe 1 au chargement.
  */
 function parseReseau(text) {
   const { types, rows } = JSON.parse(text);
@@ -15,6 +13,17 @@ function parseReseau(text) {
 
 export function useReseau() {
   return useDataset("data/reseau_segments.json", parseReseau);
+}
+
+/** GeoJSON complet du réseau, restreint aux segments catégorisables (annexe 1). */
+function parseReseauGeo(text) {
+  return JSON.parse(text)
+    .features.map((f) => ({ ...f, categorie: categoriser(f.properties) }))
+    .filter((f) => f.categorie);
+}
+
+export function useReseauGeo() {
+  return useDataset("data/reseau_cyclable.geojson", parseReseauGeo);
 }
 
 /** Agrège un sous-ensemble de segments : total, longueur cumulée et détail par type. */
