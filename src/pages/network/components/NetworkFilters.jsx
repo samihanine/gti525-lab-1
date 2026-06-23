@@ -1,13 +1,17 @@
 import Field from "../../../components/ui/Field.jsx";
 import Checkbox from "../../../components/ui/Checkbox.jsx";
-import Radio from "../../../components/ui/Radio.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import ArrondissementSelect from "../../../components/common/ArrondissementSelect.jsx";
+import { CATEGORIE_IDS, CATEGORIES } from "../../../lib/categories.js";
 
+/**
+ * Filtres du réseau (T1.5) : cases à cocher sur les 4 catégories de l'annexe
+ * (les mêmes que la légende et les couleurs de la carte), boutons
+ * d'accessibilité 4 saisons et arrondissement.
+ */
 export default function NetworkFilters({
-  types,
-  selectedTypes,
-  onToggleType,
+  selectedCategories,
+  onToggleCategorie,
   saison,
   onSaison,
   arrondissement,
@@ -19,41 +23,49 @@ export default function NetworkFilters({
     <div className="flex flex-col gap-5">
       <Field label="Types de voie">
         <div className="flex flex-col gap-2">
-          {types.map((type, i) => (
+          {CATEGORIE_IDS.map((id) => (
             <Checkbox
-              key={type}
-              id={`type-${i}`}
-              label={type}
-              checked={selectedTypes.has(i)}
-              onChange={() => onToggleType(i)}
+              key={id}
+              id={`categorie-${id}`}
+              label={
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: CATEGORIES[id].couleur }}
+                  />
+                  {CATEGORIES[id].label}
+                </span>
+              }
+              checked={selectedCategories.has(id)}
+              onChange={() => onToggleCategorie(id)}
             />
           ))}
         </div>
       </Field>
 
-      <Field label="Saison">
-        <div className="flex flex-col gap-2">
-          <Radio
-            id="saison-toutes"
-            name="saison"
-            label="Toutes les pistes"
-            checked={saison === ""}
-            onChange={() => onSaison("")}
-          />
-          <Radio
-            id="saison-4"
-            name="saison"
-            label="4 saisons"
-            checked={saison === "4"}
-            onChange={() => onSaison("4")}
-          />
-          <Radio
-            id="saison-3"
-            name="saison"
-            label="3 saisons"
-            checked={saison === "3"}
-            onChange={() => onSaison("3")}
-          />
+      <Field label="Accessibilité 4 saisons">
+        <div
+          role="group"
+          aria-label="Accessibilité 4 saisons"
+          className="grid grid-cols-2 gap-2"
+        >
+          <Button
+            variant={saison === "" ? "primary" : "outline"}
+            size="sm"
+            aria-pressed={saison === ""}
+            onClick={() => onSaison("")}
+          >
+            Toutes
+          </Button>
+          <Button
+            variant={saison === "4" ? "primary" : "outline"}
+            size="sm"
+            aria-pressed={saison === "4"}
+            onClick={() => onSaison("4")}
+          >
+            4 saisons
+          </Button>
         </div>
       </Field>
 

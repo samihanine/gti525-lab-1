@@ -135,3 +135,16 @@ Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b
   destruction au démontage, instance exposée au parent qui gère ses couches
   dans ses effets. Cohérent avec la ligne de la phase 1 : primitives maison
   plutôt que librairies d'intégration.
+
+### Réseau : le GeoJSON complet devient la source unique
+
+- **Intention :** éviter deux représentations du réseau (la projection
+  compacte de la phase 1 pour les statistiques + le GeoJSON pour la carte).
+- **Alternatives :** garder les deux (risque de divergence des chiffres) ;
+  précalculer un GeoJSON allégé (complexité d'un script de plus pour ~300 Ko
+  gagnés).
+- **Choix retenu :** `reseau_segments.json` est supprimé ; carte, panneau
+  récapitulatif et chiffres de l'accueil se calculent sur les mêmes features,
+  catégorisées une seule fois selon l'annexe 1 (`lib/categories.js`). Les
+  noms d'arrondissements des différentes sources sont normalisés
+  (`lib/arrondissements.js` : tirets demi-cadratins, article « Le … »).

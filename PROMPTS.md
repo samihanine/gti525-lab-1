@@ -249,6 +249,25 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   `showModal()` interagit mal avec le portail et le focus des cartes ; on
   reste sur le patron dialog ARIA documenté.
 
+### [IA] Filtres de la carte en direct + GeoJSON en source unique (Maissane)
+- **Prompt :** « Branche les filtres du réseau sur la carte : cases à cocher
+  sur les 4 catégories de l'annexe (avec leur pastille de couleur), boutons
+  Toutes / 4 saisons (SAISONS4), arrondissement. La carte ET le panneau
+  récapitulatif se mettent à jour en direct. Supprime la projection
+  reseau_segments.json de la phase 1 : tout se calcule sur le GeoJSON. »
+- **Accepté :** filtrage `useMemo` sur les features puis `computeGeoStats`
+  (même patron qu'en phase 1), état des catégories en `Set` avec
+  initialisation paresseuse, boutons 4 saisons avec `aria-pressed`.
+- **Modifié :** la comparaison d'arrondissement proposée était une égalité
+  stricte — or le GeoJSON écrit « Rosemont–La Petite-Patrie » (tiret
+  demi-cadratin) et « Le Plateau-Mont-Royal » là où territoires.csv écrit
+  « Rosemont-La Petite-Patrie » et « Plateau-Mont-Royal » → module
+  `lib/arrondissements.js` de normalisation (constaté sur les données, pas
+  par l'IA) ; page d'accueil rebranchée sur les nouvelles statistiques.
+- **Rejeté :** conserver la projection compacte « pour la performance » —
+  deux sources pour les mêmes chiffres finiraient par diverger ; le GeoJSON
+  est déjà chargé pour la carte, on calcule tout dessus.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
