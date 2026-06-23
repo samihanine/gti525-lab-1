@@ -231,6 +231,24 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   segments hors annexe affichés en gris — non, la légende doit rester
   exhaustive, on ne trace que les 4 catégories.
 
+### [IA] Modale réutilisable, légende et panneau récapitulatif (Maissane)
+- **Prompt :** « Ajoute au design system une `Modal` accessible (dialog,
+  aria-modal, Échap, clic hors panneau, focus géré) rendue en portail. Puis :
+  une icône d'aide "?" qui ouvre la légende des 4 catégories, et un panneau
+  sous la carte avec le nombre de pistes visibles et la longueur totale en
+  km (T1.3-T1.4). »
+- **Accepté :** portail `createPortal` (échappe au contexte d'empilement des
+  cartes Leaflet), panneau avec détail par catégorie (pastilles aux couleurs
+  de l'annexe), `aria-live` sur le récapitulatif.
+- **Modifié :** l'IA ne rendait pas le focus à l'élément déclencheur à la
+  fermeture (perte de contexte clavier) → mémorisation de
+  `document.activeElement` ; le fond de la modale utilisait un `bg-black/50`
+  hors thème → `bg-foreground/60` (token du design system) ; longueurs
+  formatées avec `formatKm` fr-CA de la phase 1 plutôt qu'un `toFixed(1)`.
+- **Rejeté :** `<dialog>` natif proposé — séduisant, mais le comportement de
+  `showModal()` interagit mal avec le portail et le focus des cartes ; on
+  reste sur le patron dialog ARIA documenté.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)

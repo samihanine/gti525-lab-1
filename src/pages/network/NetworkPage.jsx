@@ -3,11 +3,13 @@ import PageHeader from "../../components/common/PageHeader.jsx";
 import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
 import DataState from "../../components/common/DataState.jsx";
-import { useReseau, useReseauGeo, computeStats } from "../../data/reseau.js";
+import { useReseau, useReseauGeo, computeStats, computeGeoStats } from "../../data/reseau.js";
 import { useTerritoires } from "../../data/territoires.js";
 import NetworkStats from "./components/NetworkStats.jsx";
 import NetworkFilters from "./components/NetworkFilters.jsx";
 import NetworkMap from "./components/NetworkMap.jsx";
+import NetworkLegend from "./components/NetworkLegend.jsx";
+import NetworkSummary from "./components/NetworkSummary.jsx";
 
 export default function NetworkPage() {
   const { data, loading, error } = useReseau();
@@ -36,6 +38,11 @@ export default function NetworkPage() {
   const stats = useMemo(
     () => (data ? computeStats(data, filteredRows) : null),
     [data, filteredRows],
+  );
+
+  const geoStats = useMemo(
+    () => (geo.data ? computeGeoStats(geo.data) : null),
+    [geo.data],
   );
 
   function toggleType(i) {
@@ -82,7 +89,16 @@ export default function NetworkPage() {
           {stats && (
             <div className="flex flex-col gap-6">
               <DataState loading={geo.loading} error={geo.error} label="pistes de la carte">
-                <NetworkMap features={geo.data ?? []} />
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-semibold text-foreground">
+                      Carte du réseau
+                    </h2>
+                    <NetworkLegend />
+                  </div>
+                  <NetworkMap features={geo.data ?? []} />
+                  {geoStats && <NetworkSummary stats={geoStats} />}
+                </div>
               </DataState>
               <NetworkStats stats={stats} />
             </div>

@@ -26,6 +26,20 @@ export function useReseauGeo() {
   return useDataset("data/reseau_cyclable.geojson", parseReseauGeo);
 }
 
+/** Agrège des segments GeoJSON : total, longueur cumulée et détail par catégorie. */
+export function computeGeoStats(features) {
+  let lengthM = 0;
+  const parCategorie = {};
+  for (const f of features) {
+    const longueur = f.properties.LONGUEUR || 0;
+    lengthM += longueur;
+    const entry = (parCategorie[f.categorie] ??= { count: 0, lengthM: 0 });
+    entry.count += 1;
+    entry.lengthM += longueur;
+  }
+  return { count: features.length, lengthM, parCategorie };
+}
+
 /** Agrège un sous-ensemble de segments : total, longueur cumulée et détail par type. */
 export function computeStats(dataset, rows) {
   const { types } = dataset;
