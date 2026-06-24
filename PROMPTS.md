@@ -319,3 +319,20 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
 - **Rejeté :** un ORM (Prisma) proposé « pour aller plus vite » — une seule
   requête SQL, la dépendance ne se justifie pas et l'énoncé attend du SQL
   paramétré visible et défendable.
+
+### [IA] Route GET /gti525/v1/compteurs/ (routeur + contrôleur) (Max)
+- **Prompt :** « Ajoute la couche routeur/contrôleur du cours 8 :
+  `routers/compteurs.js` + `controllers/compteurs.js`, montés sous
+  `/gti525/v1` dans index.js, avec GET /compteurs/ qui renvoie la collection
+  du modèle. Les erreurs devront suivre le format { erreur: "…" } de
+  l'énoncé. »
+- **Accepté :** `Router()` monté par préfixe (l'URL versionnée reste en un
+  seul endroit), contrôleur sans logique d'accès aux données, montage AVANT
+  le retour SPA pour que l'API ne soit jamais avalée par index.html.
+- **Modifié :** l'IA enveloppait la réponse dans `{ code, message, data }`
+  (l'enveloppe `Reponse` du cours 8) → remplacé par le tableau JSON nu et des
+  erreurs `{ erreur }` : c'est le contrat exigé par T4.4, l'énoncé prime sur
+  le cours.
+- **Rejeté :** `router.route("/compteurs/").get(…)` avec barre oblique codée
+  en dur — inutile, le routage non strict d'Express accepte déjà les deux
+  formes (vérifié : /compteurs et /compteurs/ répondent 200).

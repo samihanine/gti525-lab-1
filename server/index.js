@@ -2,11 +2,12 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import compteursRouter from "./routers/compteurs.js";
 
 /**
  * Dorsale MTL Vélo (phase 2).
- * Sert la frontale construite (dist/) sur http://localhost:8080/ (T4.1) et,
- * dans les commits suivants, l'API REST sous /gti525/v1.
+ * Sert la frontale construite (dist/) sur http://localhost:8080/ (T4.1) et
+ * l'API REST sous /gti525/v1 (T4.2-T4.3).
  * En développement, la frontale est servie par Vite (bun run dev) qui
  * proxifie /gti525 vers ce serveur : même origine, pas de CORS.
  */
@@ -15,6 +16,9 @@ const DIST = path.resolve(__dirname, "..", "dist");
 const PORT = Number(process.env.PORT || 8080);
 
 const app = express();
+
+// API REST (architecture en tiers du cours 8 : routeurs → contrôleurs → modèles).
+app.use("/gti525/v1", compteursRouter);
 
 // Frontale statique (résultat de « vite build »).
 app.use(express.static(DIST));
