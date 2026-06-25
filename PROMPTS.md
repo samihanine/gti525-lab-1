@@ -336,3 +336,23 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
 - **Rejeté :** `router.route("/compteurs/").get(…)` avec barre oblique codée
   en dur — inutile, le routage non strict d'Express accepte déjà les deux
   formes (vérifié : /compteurs et /compteurs/ répondent 200).
+
+### [IA] Passages agrégés par jour + validation Zod des paramètres (Max)
+- **Prompt :** « Implémente GET /compteurs/:id/passages?debut=YYYYMMDD&fin=
+  YYYYMMDD : valide id (numérique, existant → 404), les deux dates avec un
+  schéma Zod (format YYYYMMDD de l'énoncé, dates réelles, debut ≤ fin → 400
+  { erreur }), puis renvoie l'agrégation quotidienne du modèle. »
+- **Accepté :** schéma déclaratif Zod (l'outil de validation du cours 8),
+  `safeParse` + messages concaténés, ordre 404 avant validation de la query
+  (l'existence de la ressource prime), conversion YYYYMMDD → ISO avant la
+  requête paramétrée.
+- **Modifié :** l'IA validait avec `z.iso.date()` (format YYYY-MM-DD du
+  cours) alors que l'énoncé impose YYYYMMDD → regex + `transform` maison, en
+  vérifiant que la date existe vraiment (20240231 est rejeté, `Date` de JS
+  l'aurait silencieusement convertie en 2 mars) ; la comparaison debut ≤ fin
+  ne s'exécute plus si une borne est déjà invalide (double message constaté
+  au test curl).
+- **Rejeté :** faire la validation dans le routeur — elle appartient au
+  contrôleur (le routeur ne fait qu'aiguiller, séparation du cours 8) ;
+  renvoyer les `issues` Zod brutes au client — verbeux et expose des détails
+  d'implémentation, un message français suffit.

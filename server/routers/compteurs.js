@@ -5,5 +5,6 @@ import * as controleur from "../controllers/compteurs.js";
 const router = Router();
 
 router.get("/compteurs", controleur.listerCompteurs);
+router.get("/compteurs/:id/passages", controleur.passagesDuCompteur);
 
 export default router;
