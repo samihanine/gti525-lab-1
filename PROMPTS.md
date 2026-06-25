@@ -356,3 +356,20 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   contrôleur (le routeur ne fait qu'aiguiller, séparation du cours 8) ;
   renvoyer les `issues` Zod brutes au client — verbeux et expose des détails
   d'implémentation, un message français suffit.
+
+### [IA] Routes /pistes (GeoJSON) et /pointsdinteret (CSV → JSON) (Max)
+- **Prompt :** « Complète l'API (T4.3) : GET /gti525/v1/pistes renvoie le
+  contenu de reseau_cyclable.geojson, GET /gti525/v1/pointsdinteret renvoie
+  poi.csv converti en JSON. Même architecture routeur/contrôleur/modèle. »
+- **Accepté :** un routeur par ressource (le montage par préfixe les agrège),
+  chargement unique en mémoire au démarrage (fichiers immuables, ~11 Mo :
+  relire et re-parser à chaque requête serait du gaspillage), réutilisation
+  du `parseCsv` de la phase 1 pour la conversion.
+- **Modifié :** l'IA renvoyait le GeoJSON avec `res.sendFile(...)` — correct
+  en apparence, mais le fichier va être déplacé hors de `public/` à la
+  bascule frontale et `sendFile` échoue silencieusement sur un chemin
+  relatif ; on passe par le modèle (JSON déjà parsé), cohérent avec le reste.
+- **Rejeté :** renommage des clés du CSV des POI côté serveur
+  (« Nom_parc_lieu » → « nom », etc.) — l'API expose la donnée ouverte telle
+  quelle, c'est la frontale qui possède son modèle d'affichage ; renommer aux
+  deux endroits doublerait le mappage à maintenir.
