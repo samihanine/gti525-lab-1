@@ -373,3 +373,38 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   (« Nom_parc_lieu » → « nom », etc.) — l'API expose la donnée ouverte telle
   quelle, c'est la frontale qui possède son modèle d'affichage ; renommer aux
   deux endroits doublerait le mappage à maintenir.
+
+### [IA] Gestion d'erreurs API : 404 JSON et 500 sans stack trace (Max)
+- **Prompt :** « Durcis l'API : toute URL inconnue sous /gti525 renvoie un
+  404 { erreur } (jamais le index.html du SPA), et ajoute le gestionnaire
+  d'erreurs final d'Express : log complet côté serveur, 500 { erreur }
+  générique côté client, aucune stack trace (T4.4). »
+- **Accepté :** middleware 404 monté APRÈS les routeurs et AVANT le statique
+  (l'ordre est toute la sémantique), gestionnaire d'erreurs à 4 paramètres en
+  dernier, horodatage + méthode + URL dans le log.
+- **Modifié :** l'IA renvoyait `{ erreur: err.message }` au client — c'est
+  précisément la fuite d'information que la pénalité P7 sanctionne (un
+  `SqliteError: no such table…` révélerait le schéma) → message générique
+  fixe, le détail reste dans le log serveur.
+- **Rejeté :** dépendance `express-async-errors` — Express 5 fait suivre
+  nativement les rejets de promesses au gestionnaire d'erreurs, et nos
+  contrôleurs sont synchrones (better-sqlite3) : rien à ajouter.
+
+## Revue critique
+
+### Trace des modifications sur la route passages (T5.A.2) (Max)
+Code initial généré par l'IA pour `GET /compteurs/:id/passages`, puis repris
+point par point — chaque correction est visible dans l'historique du fichier
+`server/controllers/compteurs.js` :
+1. **Prévention d'injection SQL :** le premier jet interpolait les dates dans
+   la requête (`WHERE date_heure >= '${debut}'`). Refusé d'emblée : requête
+   préparée du modèle et paramètres liés `?` uniquement (pénalité P6, aucune
+   concaténation dans tout `server/`, vérifié par relecture et par
+   `grep` sur les gabarits de chaînes dans les fichiers SQL).
+2. **Validation des entrées :** l'IA acceptait `debut`/`fin` sans format ni
+   existence calendaire (20240231 passait). Ajouts : regex `^\d{8}$`,
+   vérification de date réelle, `debut ≤ fin`, id numérique, 404 si le
+   compteur n'existe pas — chaque cas répond 400/404 avec `{ erreur }`.
+3. **Gestion d'erreurs :** le `try/catch` généré renvoyait `err.message` au
+   client. Remplacé par le gestionnaire d'erreurs global : 500 générique,
+   détail journalisé côté serveur seulement.

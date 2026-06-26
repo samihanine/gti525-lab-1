@@ -24,6 +24,12 @@ app.use("/gti525/v1", compteursRouter);
 app.use("/gti525/v1", pistesRouter);
 app.use("/gti525/v1", poiRouter);
 
+// Toute autre URL sous /gti525 est une ressource API inconnue : 404 JSON,
+// jamais le index.html du retour SPA.
+app.use("/gti525", (req, res) => {
+  res.status(404).json({ erreur: "Ressource introuvable." });
+});
+
 // Frontale statique (résultat de « vite build »).
 app.use(express.static(DIST));
 
@@ -37,6 +43,15 @@ app.use((req, res) => {
     .status(503)
     .type("text/plain; charset=utf-8")
     .send("Frontale non construite : exécutez « bun run build » puis relancez le serveur.");
+});
+
+// Gestionnaire d'erreurs final (T4.4, pénalité P7) : le détail complet est
+// journalisé côté serveur, le client ne reçoit qu'un statut 500 et un objet
+// { erreur } générique — jamais de stack trace ni de message interne.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, err);
+  res.status(500).json({ erreur: "Erreur interne du serveur." });
 });
 
 app.listen(PORT, () => {
