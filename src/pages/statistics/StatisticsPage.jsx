@@ -7,6 +7,7 @@ import { useCompteurs } from "../../data/compteurs.js";
 import { useTerritoires } from "../../data/territoires.js";
 import CountersTable from "./components/CountersTable.jsx";
 import CountersFilters from "./components/CountersFilters.jsx";
+import PassagesModal from "./components/PassagesModal.jsx";
 
 export default function StatisticsPage() {
   const { data: compteurs, loading, error } = useCompteurs();
@@ -14,6 +15,7 @@ export default function StatisticsPage() {
 
   const [query, setQuery] = useState("");
   const [arrondissement, setArrondissement] = useState("");
+  const [compteurPassages, setCompteurPassages] = useState(null);
 
   const filtered = useMemo(() => {
     if (!compteurs) return [];
@@ -58,7 +60,7 @@ export default function StatisticsPage() {
                 {filtered.length !== compteurs.length && ` sur ${compteurs.length}`}
               </p>
               {filtered.length > 0 ? (
-                <CountersTable rows={filtered} />
+                <CountersTable rows={filtered} onShowPassages={setCompteurPassages} />
               ) : (
                 <p className="rounded-lg border border-border bg-surface p-6 text-muted">
                   Aucun compteur ne correspond aux filtres.
@@ -68,6 +70,13 @@ export default function StatisticsPage() {
           )}
         </DataState>
       </DataPageLayout>
+
+      {compteurPassages && (
+        <PassagesModal
+          compteur={compteurPassages}
+          onClose={() => setCompteurPassages(null)}
+        />
+      )}
     </>
   );
 }

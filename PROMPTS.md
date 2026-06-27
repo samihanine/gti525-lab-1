@@ -268,6 +268,28 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   deux sources pour les mêmes chiffres finiraient par diverger ; le GeoJSON
   est déjà chargé pour la carte, on calcule tout dessus.
 
+### [IA] Modale « Passages » : période + graphique journalier (Max)
+- **Prompt :** « Ajoute un bouton Passages sur chaque ligne du tableau des
+  compteurs. Il ouvre une modale avec deux champs date (période préremplie)
+  et un graphique en barres Chart.js des passages quotidiens, alimenté par
+  GET /gti525/v1/compteurs/:id/passages. Gère chargement, erreur API et
+  période vide. »
+- **Accepté :** `react-chartjs-2` + Chart.js (bibliothèque recommandée par
+  l'énoncé), période préremplie pour que la modale montre des données dès
+  l'ouverture, total de la période en `aria-live`, requête relancée au
+  changement de dates avec drapeau d'annulation (patron `useDataset` de la
+  phase 1).
+- **Modifié :** le code généré n'enregistrait aucun module Chart.js — v4 est
+  modulaire et lève « "category" is not a registered scale » à l'exécution :
+  **hallucination documentée** (l'IA raisonnait sur l'API globale de la v2) →
+  `ChartJS.register(CategoryScale, LinearScale, BarElement, …)` ; conversion
+  des dates des champs (YYYY-MM-DD) vers le format YYYYMMDD attendu par
+  l'API ; message dédié quand debut > fin plutôt qu'un appel voué au 400.
+- **Rejeté :** rafraîchissement seulement au clic d'un bouton « Afficher » —
+  deux champs date déclenchent très peu de requêtes, la mise à jour directe
+  est plus fluide en démo ; D3 suggéré en alternative — surdimensionné pour
+  un graphique en barres.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)

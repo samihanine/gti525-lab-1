@@ -2,6 +2,7 @@ import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.js
 import SortableTh from "../../../components/common/SortableTh.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import MapLink from "../../../components/common/MapLink.jsx";
+import Button from "../../../components/ui/Button.jsx";
 import { useSortableData } from "../../../hooks/useSortableData.js";
 
 const columns = [
@@ -12,7 +13,7 @@ const columns = [
   { key: "arrondissement", label: "Arrondissement" },
 ];
 
-export default function CountersTable({ rows }) {
+export default function CountersTable({ rows, onShowPassages }) {
   const { sorted, sortKey, sortDir, requestSort } = useSortableData(rows, {
     key: "nom",
     dir: "asc",
@@ -49,7 +50,17 @@ export default function CountersTable({ rows }) {
             <Td>{c.annee ?? "—"}</Td>
             <Td>{c.arrondissement}</Td>
             <Td>
-              <MapLink lat={c.lat} lng={c.lng} />
+              <div className="flex gap-2">
+                <MapLink lat={c.lat} lng={c.lng} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onShowPassages(c)}
+                  aria-label={`Voir les passages du compteur ${c.nom}`}
+                >
+                  Passages
+                </Button>
+              </div>
             </Td>
           </Tr>
         ))}
