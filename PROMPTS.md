@@ -430,3 +430,25 @@ point par point — chaque correction est visible dans l'historique du fichier
 3. **Gestion d'erreurs :** le `try/catch` généré renvoyait `err.message` au
    client. Remplacé par le gestionnaire d'erreurs global : 500 générique,
    détail journalisé côté serveur seulement.
+
+### [IA] Tests d'API générés puis corrigés (T5.A.4) (Max)
+- **Prompt :** « Génère des tests fonctionnels pour les routes de l'API avec
+  node:test et supertest : collection des compteurs, passages agrégés sur une
+  période connue, date malformée → 400 { erreur }, compteur inexistant → 404.
+  Rends l'app testable sans ouvrir de port. »
+- **Accepté :** `node:test` (aucun exécuteur à installer) + supertest sur
+  l'app exportée, séparation `app.js` / `index.js` pour tester sans
+  `listen()`, assertions sur les valeurs réelles du jeu de données (7 jours
+  demandés → 7 lignes, compteur Berri1 présent).
+- **Modifié — corrections des tests proposés :** (1) l'IA importait
+  `describe/it` depuis `node:test` puis les mélangeait avec la syntaxe Jest
+  (`expect(...).toBe(...)`) qui n'existe pas ici : **hallucination
+  documentée**, réécrit avec `assert/strict` ; (2) le test du 404 utilisait
+  l'id `0` — refusé, il répond 400 chez nous (id plausible mais la
+  vérification numérique passe avant) : remplacé par un id numérique
+  inexistant, ce qui teste vraiment la branche 404 ; (3) ajout d'une
+  assertion « aucune stack trace dans la réponse » (pénalité P7), absente de
+  la proposition.
+- **Rejeté :** Jest — exécuteur de plus, transformation Babel inutile pour
+  4 tests d'intégration ; démarrage d'un vrai serveur sur un port aléatoire —
+  supertest gère l'app directement.

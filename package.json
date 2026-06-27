@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "vite build && node server/index.js",
-    "db:import": "node scripts/import-db.js"
+    "db:import": "node scripts/import-db.js",
+    "test": "node --test server/tests/api.test.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.8",
     "@vitejs/plugin-react": "^4.5.2",
+    "supertest": "^7.2.2",
     "tailwindcss": "^4.1.8",
     "vite": "^6.3.5"
   }

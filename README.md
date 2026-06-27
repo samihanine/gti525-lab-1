@@ -49,6 +49,15 @@ Le script `scripts/import-db.js` réimplémente en Node le script Python fourni
 avec l'énoncé (`data/import_sqlite.py`, conservé pour référence) : même table
 `comptage_velo`, avec en plus un index `(id_compteur, date_heure)`.
 
+## Tests (phase 2)
+
+Quatre tests fonctionnels de l'API (`node:test` + supertest), à lancer après
+avoir créé la base :
+
+```bash
+bun run test
+```
+
 ## Build de production
 
 ```bash
