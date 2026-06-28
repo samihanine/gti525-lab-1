@@ -1,13 +1,13 @@
-import { parseCsv } from "../lib/csv.js";
 import { useDataset } from "../hooks/useDataset.js";
 
 /**
- * Points d'intérêt. Le jeu fourni en phase 1 ne contient que des fontaines à
- * boire : le « type » est donc fixé à « fontaine » (d'autres types viendront
- * dans les phases suivantes).
+ * Points d'intérêt, servis par l'API dorsale (phase 2) :
+ * GET /gti525/v1/pointsdinteret (poi.csv converti en JSON, clés du jeu de
+ * données ouvertes conservées). Le jeu ne contient que des fontaines à
+ * boire : le « type » est fixé à « fontaine », comme en phase 1.
  */
 function mapPoi(text) {
-  return parseCsv(text).map((r) => ({
+  return JSON.parse(text).map((r) => ({
     id: r.ID,
     type: "fontaine",
     nom: r.Nom_parc_lieu || "—",
@@ -19,5 +19,5 @@ function mapPoi(text) {
 }
 
 export function usePoi() {
-  return useDataset("data/poi.csv", mapPoi);
+  return useDataset("gti525/v1/pointsdinteret", mapPoi);
 }

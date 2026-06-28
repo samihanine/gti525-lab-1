@@ -1,24 +1,23 @@
-import { parseCsv } from "../lib/csv.js";
 import { useDataset } from "../hooks/useDataset.js";
 
 /**
- * Compteurs de passages cyclistes.
- * Le fichier public/data/compteurs.csv est enrichi d'une colonne
- * « Arrondissement » dérivée des coordonnées (jointure spatiale avec
- * territoires.geojson) afin d'alimenter le filtre par arrondissement (T2.3).
+ * Compteurs de passages cyclistes, servis par l'API dorsale (phase 2) :
+ * GET /gti525/v1/compteurs/. La colonne « Arrondissement » enrichie en
+ * phase 1 (jointure spatiale hors ligne) reste portée par le CSV côté
+ * serveur. En dev, Vite proxifie /gti525 vers le port 8080.
  */
 function mapCompteurs(text) {
-  return parseCsv(text).map((r) => ({
-    id: r.ID,
-    nom: r.Nom,
-    statut: r.Statut,
-    annee: Number(r.Annee_implante) || null,
-    arrondissement: r.Arrondissement || "—",
-    lat: Number(r.Latitude),
-    lng: Number(r.Longitude),
+  return JSON.parse(text).map((c) => ({
+    id: String(c.id),
+    nom: c.nom,
+    statut: c.statut,
+    annee: c.annee_implante,
+    arrondissement: c.arrondissement || "—",
+    lat: c.latitude,
+    lng: c.longitude,
   }));
 }
 
 export function useCompteurs() {
-  return useDataset("data/compteurs.csv", mapCompteurs);
+  return useDataset("gti525/v1/compteurs/", mapCompteurs);
 }

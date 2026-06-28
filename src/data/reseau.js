@@ -2,10 +2,10 @@ import { useDataset } from "../hooks/useDataset.js";
 import { categoriser } from "../lib/categories.js";
 
 /**
- * Réseau cyclable. Depuis la phase 2, le GeoJSON complet est la source unique :
- * la carte trace ses segments et les statistiques sont calculées sur les mêmes
- * features (la projection compacte reseau_segments.json de la phase 1 est
- * retirée). Les segments sont catégorisés selon l'annexe 1 au chargement.
+ * Réseau cyclable, servi par l'API dorsale (phase 2) : GET /gti525/v1/pistes
+ * renvoie le GeoJSON complet, source unique — la carte trace ses segments et
+ * les statistiques sont calculées sur les mêmes features. Les segments sont
+ * catégorisés selon l'annexe 1 au chargement.
  */
 function parseReseauGeo(text) {
   return JSON.parse(text)
@@ -14,7 +14,7 @@ function parseReseauGeo(text) {
 }
 
 export function useReseauGeo() {
-  return useDataset("data/reseau_cyclable.geojson", parseReseauGeo);
+  return useDataset("gti525/v1/pistes", parseReseauGeo);
 }
 
 /** Agrège des segments GeoJSON : total, longueur cumulée et détail par catégorie. */

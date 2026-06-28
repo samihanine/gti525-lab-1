@@ -9,14 +9,7 @@ import { fileURLToPath } from "node:url";
  * une lecture disque + un parse à chaque requête.
  */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const GEOJSON_PATH = path.resolve(
-  __dirname,
-  "..",
-  "..",
-  "public",
-  "data",
-  "reseau_cyclable.geojson",
-);
+const GEOJSON_PATH = path.resolve(__dirname, "..", "..", "data", "reseau_cyclable.geojson");
 
 const reseau = JSON.parse(readFileSync(GEOJSON_PATH, "utf-8"));
 

@@ -10,7 +10,7 @@ import { parseCsv } from "../../src/lib/csv.js";
  * modèle d'affichage.
  */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CSV_PATH = path.resolve(__dirname, "..", "..", "public", "data", "poi.csv");
+const CSV_PATH = path.resolve(__dirname, "..", "..", "data", "poi.csv");
 
 const pointsDinteret = parseCsv(readFileSync(CSV_PATH, "utf-8"));
 

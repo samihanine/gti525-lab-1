@@ -11,7 +11,7 @@ import { parseCsv } from "../../src/lib/csv.js";
  * duplication. Aucune dépendance à Express ici.
  */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CSV_PATH = path.resolve(__dirname, "..", "..", "public", "data", "compteurs.csv");
+const CSV_PATH = path.resolve(__dirname, "..", "..", "data", "compteurs.csv");
 
 const parIdCompteur = new Map(
   parseCsv(readFileSync(CSV_PATH, "utf-8")).map((r) => [

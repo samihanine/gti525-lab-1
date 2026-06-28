@@ -290,6 +290,24 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   est plus fluide en démo ; D3 suggéré en alternative — surdimensionné pour
   un graphique en barres.
 
+### [IA] Bascule de la frontale sur l'API /gti525/v1 (Sami)
+- **Prompt :** « Fais consommer l'API par la frontale : useCompteurs →
+  /gti525/v1/compteurs/, usePoi → /pointsdinteret, useReseauGeo → /pistes.
+  Déplace compteurs.csv, poi.csv et reseau_cyclable.geojson de public/data
+  vers data/ (côté serveur uniquement) et mets à jour les modèles. »
+- **Accepté :** seuls les modules `src/data/*` changent — pages et composants
+  ne voient aucune différence (le découplage posé en phase 1 par `useDataset`
+  paie ici) ; les fichiers sources quittent `public/` : ils ne sont plus
+  servis statiquement ni copiés dans le build.
+- **Modifié :** l'IA avait réécrit `useDataset` avec une option `baseUrl` et
+  un `axios` — inutile : les chemins `gti525/v1/…` passent déjà par
+  `import.meta.env.BASE_URL`, et le proxy Vite fait le reste en dev ; l'id
+  des compteurs est reconverti en chaîne côté frontale pour préserver le tri
+  `localeCompare` de la phase 1.
+- **Rejeté :** basculer aussi `territoires.csv` sur une route dédiée —
+  aucune route territoires n'est demandée par l'énoncé, le fichier reste
+  statique dans `public/data`.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
