@@ -4,6 +4,7 @@ import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
 import DataState from "../../components/common/DataState.jsx";
 import Pagination from "../../components/common/Pagination.jsx";
+import MarkersMapModal from "../../components/common/MarkersMapModal.jsx";
 import { usePoi } from "../../data/poi.js";
 import { useTerritoires } from "../../data/territoires.js";
 import PoiTable from "./components/PoiTable.jsx";
@@ -19,6 +20,7 @@ export default function PoiPage() {
   const [type, setType] = useState("");
   const [arrondissement, setArrondissement] = useState("");
   const [page, setPage] = useState(1);
+  const [poiCarte, setPoiCarte] = useState(null);
 
   const types = useMemo(
     () => (poi ? [...new Set(poi.map((p) => p.type))].sort() : []),
@@ -86,7 +88,7 @@ export default function PoiPage() {
               </p>
               {pageRows.length > 0 ? (
                 <>
-                  <PoiTable rows={pageRows} />
+                  <PoiTable rows={pageRows} onShowMap={setPoiCarte} />
                   <Pagination page={current} pageCount={pageCount} onPage={setPage} />
                 </>
               ) : (
@@ -98,6 +100,15 @@ export default function PoiPage() {
           )}
         </DataState>
       </DataPageLayout>
+
+      {poiCarte && (
+        <MarkersMapModal
+          title="Carte des points d'intérêt"
+          points={filtered}
+          highlightId={poiCarte.id}
+          onClose={() => setPoiCarte(null)}
+        />
+      )}
     </>
   );
 }

@@ -328,6 +328,22 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   l'énoncé dit explicitement que les cartes intégrées remplacent le service
   externe ; une liste de boutons par ligne s'allonge vite.
 
+### [IA] Modale « Carte des points d'intérêt » + retrait de MapLink (Sami)
+- **Prompt :** « Même chose pour les POI (T2.3) : bouton Carte par ligne qui
+  ouvre `MarkersMapModal` avec les points ACTUELLEMENT LISTÉS (donc filtrés),
+  le point cliqué mis en évidence. Supprime définitivement MapLink. »
+- **Accepté :** réutilisation directe de `MarkersMapModal` (zéro nouveau code
+  carte), passage de `filtered` et non du jeu complet — l'énoncé distingue
+  bien « tous les compteurs » (T2.1) des « points d'intérêt actuellement
+  listés » (T2.3) ; suppression de `MapLink.jsx`, plus aucun lien externe.
+- **Modifié :** l'IA passait `pageRows` (la page courante de 20) — trop
+  restrictif : « actuellement listés » désigne le résultat des filtres, pas
+  la pagination d'affichage ; corrigé en `filtered` (848 cercles restent
+  fluides).
+- **Rejeté :** clustering de marqueurs (plugin markercluster) proposé pour
+  les 848 fontaines — dépendance de plus pour un gain marginal à l'échelle
+  d'une ville ; `circleMarker` léger suffit.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
