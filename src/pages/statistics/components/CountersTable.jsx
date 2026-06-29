@@ -1,7 +1,6 @@
 import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.jsx";
 import SortableTh from "../../../components/common/SortableTh.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
-import MapLink from "../../../components/common/MapLink.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import { useSortableData } from "../../../hooks/useSortableData.js";
 
@@ -13,7 +12,7 @@ const columns = [
   { key: "arrondissement", label: "Arrondissement" },
 ];
 
-export default function CountersTable({ rows, onShowPassages }) {
+export default function CountersTable({ rows, onShowMap, onShowPassages }) {
   const { sorted, sortKey, sortDir, requestSort } = useSortableData(rows, {
     key: "nom",
     dir: "asc",
@@ -51,7 +50,14 @@ export default function CountersTable({ rows, onShowPassages }) {
             <Td>{c.arrondissement}</Td>
             <Td>
               <div className="flex gap-2">
-                <MapLink lat={c.lat} lng={c.lng} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onShowMap(c)}
+                  aria-label={`Voir le compteur ${c.nom} sur la carte`}
+                >
+                  Carte
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"

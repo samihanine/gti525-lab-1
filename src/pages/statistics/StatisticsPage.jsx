@@ -5,6 +5,7 @@ import FilterPanel from "../../components/layout/FilterPanel.jsx";
 import DataState from "../../components/common/DataState.jsx";
 import { useCompteurs } from "../../data/compteurs.js";
 import { useTerritoires } from "../../data/territoires.js";
+import MarkersMapModal from "../../components/common/MarkersMapModal.jsx";
 import CountersTable from "./components/CountersTable.jsx";
 import CountersFilters from "./components/CountersFilters.jsx";
 import PassagesModal from "./components/PassagesModal.jsx";
@@ -15,6 +16,7 @@ export default function StatisticsPage() {
 
   const [query, setQuery] = useState("");
   const [arrondissement, setArrondissement] = useState("");
+  const [compteurCarte, setCompteurCarte] = useState(null);
   const [compteurPassages, setCompteurPassages] = useState(null);
 
   const filtered = useMemo(() => {
@@ -60,7 +62,11 @@ export default function StatisticsPage() {
                 {filtered.length !== compteurs.length && ` sur ${compteurs.length}`}
               </p>
               {filtered.length > 0 ? (
-                <CountersTable rows={filtered} onShowPassages={setCompteurPassages} />
+                <CountersTable
+                  rows={filtered}
+                  onShowMap={setCompteurCarte}
+                  onShowPassages={setCompteurPassages}
+                />
               ) : (
                 <p className="rounded-lg border border-border bg-surface p-6 text-muted">
                   Aucun compteur ne correspond aux filtres.
@@ -70,6 +76,15 @@ export default function StatisticsPage() {
           )}
         </DataState>
       </DataPageLayout>
+
+      {compteurCarte && (
+        <MarkersMapModal
+          title="Carte des compteurs"
+          points={compteurs ?? []}
+          highlightId={compteurCarte.id}
+          onClose={() => setCompteurCarte(null)}
+        />
+      )}
 
       {compteurPassages && (
         <PassagesModal

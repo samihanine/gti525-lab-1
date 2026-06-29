@@ -308,6 +308,26 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   aucune route territoires n'est demandée par l'énoncé, le fichier reste
   statique dans `public/data`.
 
+### [IA] Modale « Carte des compteurs » avec mise en évidence (Sami)
+- **Prompt :** « Remplace le lien externe "Carte" des compteurs (OpenStreetMap
+  de la phase 1) par une modale intégrée : tous les compteurs sur une carte
+  Leaflet, le compteur de la ligne cliquée mis en évidence (plus gros,
+  couleur distincte, popup ouvert, carte centrée). Fais un composant
+  générique réutilisable pour les POI (T2.3). »
+- **Accepté :** `MarkersMapModal` générique (titre, points, `highlightId`),
+  `featureGroup` + `fitBounds` quand rien n'est sélectionné, réutilisation de
+  `Modal` et `LeafletMap` du bloc 1.
+- **Modifié :** l'IA utilisait `L.marker` avec les icônes par défaut — elles
+  ne s'affichent pas sous Vite (chemins `marker-icon.png` résolus vers des
+  fichiers inexistants) : **hallucination documentée**, remplacé par
+  `L.circleMarker` (aucune image, taille/couleur pilotables pour la mise en
+  évidence) ; le popup généré injectait le nom dans une chaîne HTML →
+  `textContent` sur un élément créé, les données ouvertes ne doivent jamais
+  être interprétées comme du balisage.
+- **Rejeté :** garder le lien OpenStreetMap à côté du nouveau bouton —
+  l'énoncé dit explicitement que les cartes intégrées remplacent le service
+  externe ; une liste de boutons par ligne s'allonge vite.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
