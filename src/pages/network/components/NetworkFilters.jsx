@@ -2,6 +2,7 @@ import Field from "../../../components/ui/Field.jsx";
 import Checkbox from "../../../components/ui/Checkbox.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import ArrondissementSelect from "../../../components/common/ArrondissementSelect.jsx";
+import ArrondissementMap from "../../../components/common/ArrondissementMap.jsx";
 import { CATEGORIE_IDS, CATEGORIES } from "../../../lib/categories.js";
 
 /**
@@ -70,12 +71,15 @@ export default function NetworkFilters({
       </Field>
 
       <Field label="Arrondissement" htmlFor="reseau-arrondissement">
-        <ArrondissementSelect
-          id="reseau-arrondissement"
-          value={arrondissement}
-          onChange={onArrondissement}
-          territoires={territoires}
-        />
+        <div className="flex flex-col gap-2">
+          <ArrondissementSelect
+            id="reseau-arrondissement"
+            value={arrondissement}
+            onChange={onArrondissement}
+            territoires={territoires}
+          />
+          <ArrondissementMap value={arrondissement} onChange={onArrondissement} />
+        </div>
       </Field>
 
       <Button variant="outline" size="sm" onClick={onReset}>

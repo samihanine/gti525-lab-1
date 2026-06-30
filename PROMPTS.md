@@ -344,6 +344,27 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   les 848 fontaines — dépendance de plus pour un gain marginal à l'échelle
   d'une ville ; `circleMarker` léger suffit.
 
+### [IA] Carte des territoires cliquable, synchronisée avec le menu (Sami)
+- **Prompt :** « Crée `ArrondissementMap` (T3.1) : les polygones de
+  territoires.geojson sur une petite carte Leaflet dans le panneau de
+  filtres. Clic sur un polygone = sélection (surbrillance), synchronisée dans
+  les deux sens avec le menu déroulant existant. Interface contrôlée
+  value/onChange, comme ArrondissementSelect. »
+- **Accepté :** composant contrôlé — la synchronisation carte ↔ menu découle
+  de l'état de page déjà en place en phase 1, aucun store global ; tooltip au
+  survol, re-clic sur le polygone sélectionné pour effacer le filtre,
+  `fitBounds` initial sur l'île.
+- **Modifié :** l'IA stockait la sélection dans un état interne au composant
+  ET dans la page (double source de vérité : le menu ne mettait pas la carte
+  à jour) → état unique dans la page ; comparaison des noms passée par
+  `memeArrondissement` (normalisation posée au bloc 1) ; `fitBounds` limité
+  au premier rendu (l'IA recadrait à chaque re-render, la carte « sautait »
+  à chaque sélection).
+- **Rejeté :** rendre les polygones focusables au clavier un par un
+  (34 tabulations avant d'atteindre le contenu) — le menu déroulant reste le
+  moyen d'accès clavier/lecteur d'écran, la carte est un raccourci pointeur ;
+  c'est précisément la raison d'être de la double commande synchronisée.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)
