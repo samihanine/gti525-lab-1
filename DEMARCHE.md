@@ -162,3 +162,41 @@ Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b
   `ArrondissementSelect` (posé en phase 1). La synchronisation dans les deux
   sens et le filtrage effectif (T3.2) découlent mécaniquement de l'unicité de
   l'état — aucune plomberie supplémentaire.
+
+### Couleurs des catégories de pistes (annexe 1)
+
+Suite au feedback de la phase 1 (codes hexadécimaux du rapport différents de
+ceux du code), **ce fichier est la source de vérité des couleurs** ; le code
+(`src/lib/categories.js`) et le rapport reprennent exactement ces valeurs,
+celles suggérées par l'annexe 1 de l'énoncé :
+
+| Catégorie | Couleur |
+|-----------|---------|
+| REV (Réseau express vélo) | `#2AC7DD` |
+| Voie partagée | `#84CA4B` |
+| Voie protégée | `#025D29` |
+| Sentier polyvalent | `#B958D9` |
+
+Ces couleurs servent au tracé des pistes sur fond de carte (contenu
+graphique) ; les textes de la légende et du panneau récapitulatif restent en
+`#15211c`/`#51625b` sur fond blanc (ratios AA+ documentés en phase 1). Le
+graphique des passages utilise le vert primaire du thème (`#15653f`).
+
+## Accessibilité — compléments phase 2
+
+- Modales : `role="dialog"` + `aria-modal`, fermeture par Échap et par bouton,
+  focus déplacé à l'ouverture puis rendu à l'élément déclencheur.
+- Récapitulatif du réseau et total des passages en `aria-live="polite"` ;
+  boutons 4 saisons avec `aria-pressed`.
+- Cartes : `role="application"` + `aria-label` descriptif ; la carte des
+  territoires est un raccourci pointeur, le menu déroulant reste l'accès
+  clavier/lecteur d'écran équivalent (double commande synchronisée).
+- Boutons d'action des tableaux libellés par ligne (`aria-label` « Voir les
+  passages du compteur X »).
+
+## Conventions Git — phase 2
+
+Identiques à la phase 1 : préfixe `[IA]` sur les commits contenant du code
+généré/assisté, `Signed-off-by` sur chaque commit, une entrée `PROMPTS.md`
+par commit `[IA]`, branches `feature/p2-b1…`/`b2…`/`b3…` fusionnées dans
+`main`, tag `phase2-submission` sur le commit de remise.

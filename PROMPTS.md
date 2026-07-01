@@ -546,3 +546,40 @@ point par point — chaque correction est visible dans l'historique du fichier
 - **Rejeté :** Jest — exécuteur de plus, transformation Babel inutile pour
   4 tests d'intégration ; démarrage d'un vrai serveur sur un port aléatoire —
   supertest gère l'app directement.
+
+### Hallucinations relevées pendant la phase 2 (T5.A.3) (Sami)
+Synthèse des cas où l'IA a produit du code faux avec assurance — le détail
+est dans l'entrée du commit concerné :
+1. **better-sqlite3** (import SQLite, Maissane) : `await db.run(…)`, API du
+   paquet asynchrone `sqlite3`, inexistante dans better-sqlite3 (synchrone).
+2. **Chart.js v4** (modale Passages, Max) : graphique généré sans
+   `ChartJS.register(…)` — erreur d'exécution « "category" is not a
+   registered scale » ; l'IA raisonnait sur l'API globale de la v2.
+3. **Leaflet + Vite** (modales cartes, Sami) : `L.marker` avec les icônes
+   par défaut, dont les images ne sont pas résolues par le bundler —
+   marqueurs invisibles ; remplacé par `circleMarker`.
+4. **node:test** (tests d'API, Max) : mélange de `node:test` et d'assertions
+   Jest (`expect(...).toBe(...)`) qui n'existent pas dans ce contexte.
+
+Constat commun : l'IA transpose des idiomes d'écosystèmes voisins (autre
+paquet, autre version majeure, autre exécuteur). Parade adoptée : exécuter le
+code généré immédiatement (curl, tests, navigateur) et lire la documentation
+de la version réellement installée avant d'accepter.
+
+### [IA] Documentation finale de la phase 2 (Sami)
+- **Prompt :** « Mets à jour le README pour la phase 2 (démarrage rapide,
+  tableau des routes API, structure serveur, données), ajoute à DEMARCHE la
+  table des couleurs de catégories (source de vérité — feedback phase 1),
+  les compléments d'accessibilité et les conventions Git, et consolide dans
+  PROMPTS la synthèse des hallucinations (T5.A.3). »
+- **Accepté :** README réorganisé autour du « démarrage rapide » en trois
+  commandes (l'ordre install → db:import → start est le seul qui fonctionne),
+  tableau des routes avec le format d'erreur, pied de page passé à
+  « Phase 2 ».
+- **Modifié :** la synthèse des hallucinations générée était complaisante
+  (« l'IA a été globalement fiable ») → réécrite factuellement : quatre cas,
+  cause commune identifiée (transposition d'idiomes d'écosystèmes voisins),
+  parade concrète ; le README généré documentait une route `/territoires`
+  qui n'existe pas (l'IA l'a inventée par symétrie) — supprimée.
+- **Rejeté :** déplacer le journal de démarche dans un wiki — les fichiers
+  versionnés suivent le code et sont exigés par l'énoncé.
