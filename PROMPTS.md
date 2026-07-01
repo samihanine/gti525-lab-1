@@ -365,6 +365,25 @@ sécurité : paramètres liés, validation des entrées, absence de fuite d'erre
   moyen d'accès clavier/lecteur d'écran, la carte est un raccourci pointeur ;
   c'est précisément la raison d'être de la double commande synchronisée.
 
+### [IA] Sélection d'arrondissement étendue à Statistiques et POI (Sami)
+- **Prompt :** « Ajoute `ArrondissementMap` sous le menu déroulant des vues
+  Statistiques et Points d'intérêt (T3.1). Le filtrage doit rester effectif
+  partout : compteurs et POI locaux, comme le réseau (T3.2). »
+- **Accepté :** insertion du composant contrôlé dans les deux panneaux — le
+  filtrage effectif existait déjà (phase 1 pour compteurs/POI, bloc 1 pour
+  les pistes), la carte n'est qu'un second moyen de piloter le même état ;
+  vérifié : compteurs.csv, poi.csv et territoires.geojson partagent
+  exactement les mêmes libellés d'arrondissement (égalité stricte suffisante,
+  la normalisation ne sert qu'au GeoJSON du réseau).
+- **Modifié :** l'IA dupliquait le bloc Select + carte dans chaque panneau
+  avec des classes divergentes → harmonisé (même `Field`, même empilement) ;
+  le bouton « Effacer les filtres » remet aussi la carte à zéro puisque tout
+  passe par le même état (l'IA avait ajouté un reset séparé, supprimé).
+- **Rejeté :** mutualiser Select + carte dans un composant
+  `ArrondissementPicker` — trois usages à peine différents, l'abstraction
+  supplémentaire n'apporte rien qu'un copier-coller de 6 lignes ne fasse
+  plus lisiblement.
+
 ## Dorsale
 
 ### [IA] Serveur Express servant la frontale sur le port 8080 (Maissane)

@@ -3,6 +3,7 @@ import Input from "../../../components/ui/Input.jsx";
 import Select from "../../../components/ui/Select.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import ArrondissementSelect from "../../../components/common/ArrondissementSelect.jsx";
+import ArrondissementMap from "../../../components/common/ArrondissementMap.jsx";
 
 export default function PoiFilters({
   query,
@@ -39,12 +40,15 @@ export default function PoiFilters({
       </Field>
 
       <Field label="Arrondissement" htmlFor="poi-arrondissement">
-        <ArrondissementSelect
-          id="poi-arrondissement"
-          value={arrondissement}
-          onChange={onArrondissement}
-          territoires={territoires}
-        />
+        <div className="flex flex-col gap-2">
+          <ArrondissementSelect
+            id="poi-arrondissement"
+            value={arrondissement}
+            onChange={onArrondissement}
+            territoires={territoires}
+          />
+          <ArrondissementMap value={arrondissement} onChange={onArrondissement} />
+        </div>
       </Field>
 
       <Button variant="outline" size="sm" onClick={onReset}>

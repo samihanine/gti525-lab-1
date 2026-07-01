@@ -148,3 +148,17 @@ Comme en phase 1 : trois branches successives (`feature/p2-b1…`, `feature/p2-b
   catégorisées une seule fois selon l'annexe 1 (`lib/categories.js`). Les
   noms d'arrondissements des différentes sources sont normalisés
   (`lib/arrondissements.js` : tirets demi-cadratins, article « Le … »).
+
+### Sélection d'arrondissement : un état de page, deux commandes
+
+- **Intention :** synchroniser le clic sur un polygone et le menu déroulant
+  (T3.1) sans complexifier l'architecture.
+- **Alternatives :** store global (Zustand/contexte) partagé entre les vues —
+  surdimensionné, et une sélection qui « suit » l'utilisateur d'une vue à
+  l'autre serait surprenante ; état interne à la carte — double source de
+  vérité, désynchronisation garantie.
+- **Choix retenu :** `ArrondissementMap` est un composant contrôlé
+  (`value`/`onChange`), branché sur le même état de page que
+  `ArrondissementSelect` (posé en phase 1). La synchronisation dans les deux
+  sens et le filtrage effectif (T3.2) découlent mécaniquement de l'unicité de
+  l'état — aucune plomberie supplémentaire.

@@ -2,6 +2,7 @@ import Field from "../../../components/ui/Field.jsx";
 import Input from "../../../components/ui/Input.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import ArrondissementSelect from "../../../components/common/ArrondissementSelect.jsx";
+import ArrondissementMap from "../../../components/common/ArrondissementMap.jsx";
 
 export default function CountersFilters({
   query,
@@ -24,12 +25,15 @@ export default function CountersFilters({
       </Field>
 
       <Field label="Arrondissement" htmlFor="compteur-arrondissement">
-        <ArrondissementSelect
-          id="compteur-arrondissement"
-          value={arrondissement}
-          onChange={onArrondissement}
-          territoires={territoires}
-        />
+        <div className="flex flex-col gap-2">
+          <ArrondissementSelect
+            id="compteur-arrondissement"
+            value={arrondissement}
+            onChange={onArrondissement}
+            territoires={territoires}
+          />
+          <ArrondissementMap value={arrondissement} onChange={onArrondissement} />
+        </div>
       </Field>
 
       <Button variant="outline" size="sm" onClick={onReset}>
