@@ -583,3 +583,50 @@ de la version réellement installée avant d'accepter.
   qui n'existe pas (l'IA l'a inventée par symétrie) — supprimée.
 - **Rejeté :** déplacer le journal de démarche dans un wiki — les fichiers
   versionnés suivent le code et sont exigés par l'énoncé.
+
+---
+
+# Phase 3 — Sécurité et assistant conversationnel
+
+**Outil :** Cursor · **Modèle :** Claude (mode Composer)
+**Vélobot :** OpenAI `gpt-4.1-mini` appelé par la dorsale (l'IA devient un
+composant de l'application, plus seulement un outil de développement).
+
+Rubriques imposées par C5 : **Dorsale**, **Sécurité**, **Frontale**,
+**Fonctionnalité conversationnelle** et **Revue critique**. Chaque entrée reste
+rattachée à un commit `[IA]` et conserve la structure des phases 1-2 (prompt,
+accepté, modifié, rejeté, avec la justification du jugement critique). La
+rubrique conversationnelle contient en plus le prompt système final, ses
+itérations et les échecs constatés du Vélobot (T7.A.1).
+
+## Dorsale
+
+### [IA] Import SQLite de toutes les données + rattachement spatial (Maissane)
+- **Prompt :** « T1.2 exige que compteurs, points d'intérêt et pistes soient
+  servis depuis la base, filtrage et pagination délégués à SQL. Étends
+  `scripts/import-db.js` : tables `compteurs`, `points_interet`, `pistes` et
+  une table de liaison `piste_arrondissement`. Pour les pistes, calcule à
+  l'import les arrondissements traversés (SQLite n'a pas de type géospatial) et
+  garde le script relançable. »
+- **Accepté :** une fonction d'import par table, chacune dans sa transaction,
+  DROP/CREATE pour l'idempotence, index sur les colonnes réellement filtrées
+  (`arrondissement`, `nom`, `type`, `categorie`), géométrie et propriétés
+  d'origine conservées en JSON dans `pistes` (la route `/pistes` doit pouvoir
+  reconstruire une `FeatureCollection` fidèle).
+- **Modifié :** l'IA proposait de recopier la colonne `NOM_ARR_VILLE_DESC` du
+  GeoJSON comme arrondissement — insuffisant : T3.2 parle de pistes
+  « traversant » les arrondissements, or cette propriété n'en donne qu'un seul
+  et l'écrit avec des tirets demi-cadratins incompatibles avec
+  `territoires.csv` (problème déjà rencontré en phase 2). Remplacé par un vrai
+  rattachement point-dans-polygone contre `territoires.geojson`
+  (`scripts/spatial.js`) : 9 485 pistes, 9 668 rattachements, dont 190 pistes à
+  cheval sur deux arrondissements — exactement les cas que la propriété source
+  écrasait. Deux accélérations ajoutées après mesure (boîte englobante par
+  territoire, mémorisation du dernier territoire trouvé) : 6 s d'import total.
+- **Rejeté :** l'extension SpatiaLite proposée pour disposer de `ST_Intersects` —
+  un binaire de plus à installer sur trois postes et pour la démo, alors que
+  l'énoncé accepte explicitement un « calcul applicatif documenté » ; le
+  rattachement est figé une fois pour toutes à l'import, donc la requête
+  populaire reste du SQL pur. Rejeté aussi : stocker les 103 603 sommets dans
+  une table de points « pour faire du vrai géospatial » — aucune requête du
+  projet n'en a besoin.
