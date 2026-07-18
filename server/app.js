@@ -2,6 +2,7 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import racineRouter from "./routers/racine.js";
 import compteursRouter from "./routers/compteurs.js";
 import pistesRouter from "./routers/pistes.js";
 import poiRouter from "./routers/poi.js";
@@ -17,6 +18,7 @@ const DIST = path.resolve(__dirname, "..", "dist");
 const app = express();
 
 // API REST (architecture en tiers du cours 8 : routeurs → contrôleurs → modèles).
+app.use("/gti525/v1", racineRouter);
 app.use("/gti525/v1", compteursRouter);
 app.use("/gti525/v1", pistesRouter);
 app.use("/gti525/v1", poiRouter);

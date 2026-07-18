@@ -655,3 +655,20 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   factoriser (`SELECT ${colonnes} FROM ${table}`) — seule la liste de colonnes,
   constante du module, est interpolée ; aucune valeur venant de l'utilisateur
   n'entre dans une chaîne SQL (pénalité P8).
+
+### [IA] Racine auto-documentée GET /gti525/v1/ (Maissane)
+- **Prompt :** « Implémente T1.1 : `GET /gti525/v1/` renvoie un JSON listant
+  tous les points de terminaison avec le verbe HTTP attendu et une brève
+  description. Même architecture routeur/contrôleur que le reste. »
+- **Accepté :** une table `POINTS_DE_TERMINAISON` dans le contrôleur, l'URL
+  complète calculée à partir de la constante `BASE` (une seule chaîne à changer
+  si l'API se versionne), routeur monté avant les autres.
+- **Modifié :** l'IA a proposé de générer la documentation en parcourant la pile
+  de routes d'Express (`app._router.stack`). Refusé : l'API interne
+  `_router` n'est pas un contrat public — elle a d'ailleurs changé en Express 5
+  — et elle ne peut pas produire les descriptions ni les paramètres attendus par
+  T1.1. Table explicite, tenue à jour à chaque ajout de route, et vérifiée
+  route par route avant la démonstration.
+- **Rejeté :** générer une spécification OpenAPI complète avec `swagger-ui` —
+  l'énoncé demande un JSON simple à la racine ; une interface Swagger ajouterait
+  une dépendance et une deuxième source de vérité à maintenir.

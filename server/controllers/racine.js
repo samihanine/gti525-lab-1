@@ -1,0 +1,54 @@
+/**
+ * Auto-documentation de l'API (T1.1) : GET /gti525/v1/ décrit tous les points
+ * de terminaison, leur verbe HTTP, leurs paramètres et leur éventuelle
+ * protection par jeton. Cette table est la référence tenue à jour à chaque
+ * ajout de route — c'est elle que le README et la démonstration citent.
+ */
+const BASE = "/gti525/v1";
+
+const POINTS_DE_TERMINAISON = [
+  {
+    methode: "GET",
+    chemin: "/",
+    description: "Documentation de l'API : liste des points de terminaison.",
+  },
+  {
+    methode: "GET",
+    chemin: "/compteurs",
+    description: "Collection des compteurs de passages cyclistes.",
+  },
+  {
+    methode: "GET",
+    chemin: "/compteurs/:id/passages",
+    description: "Passages d'un compteur agrégés par jour sur une période.",
+    parametres: {
+      debut: "date de début, format YYYYMMDD (obligatoire)",
+      fin: "date de fin, format YYYYMMDD (obligatoire)",
+    },
+  },
+  {
+    methode: "GET",
+    chemin: "/pointsdinteret",
+    description: "Collection des points d'intérêt (fontaines, stationnements…).",
+  },
+  {
+    methode: "GET",
+    chemin: "/pistes",
+    description: "Réseau cyclable au format GeoJSON (FeatureCollection).",
+  },
+];
+
+export function documentation(req, res) {
+  res.json({
+    api: "MTL Vélo — GTI525",
+    version: "v1",
+    base: BASE,
+    documentation:
+      "Toutes les réponses sont en JSON. Les erreurs suivent le format " +
+      '{ "erreur": "…" } avec un statut HTTP approprié.',
+    pointsDeTerminaison: POINTS_DE_TERMINAISON.map((p) => ({
+      ...p,
+      url: `${BASE}${p.chemin === "/" ? "" : p.chemin}`,
+    })),
+  });
+}
