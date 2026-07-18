@@ -1,19 +1,24 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { parseCsv } from "../../src/lib/csv.js";
+import db from "./db.js";
 
 /**
- * Modèle des points d'intérêt : poi.csv converti en JSON au démarrage (T4.3).
- * Les clés du CSV sont conservées telles quelles — l'API expose le jeu de
- * données ouvert sans réinterprétation ; c'est la frontale qui mappe vers son
- * modèle d'affichage.
+ * Modèle des points d'intérêt (T1.2) : table `points_interet`, alimentée par
+ * `poi.csv` à l'import et modifiable par l'API à partir de la phase 3. Les
+ * colonnes sont normalisées (les clés brutes du jeu de données ouvert —
+ * « Nom_parc_lieu », « Proximité_jeux_repère »… — ne conviennent plus dès lors
+ * que la ressource devient inscriptible et filtrable en SQL).
  */
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CSV_PATH = path.resolve(__dirname, "..", "..", "data", "poi.csv");
+const COLONNES = `
+  id, type, nom, arrondissement, intersection,
+  etat, places, horaire, remarque, latitude, longitude
+`;
 
-const pointsDinteret = parseCsv(readFileSync(CSV_PATH, "utf-8"));
+const stmtLister = db.prepare(`SELECT ${COLONNES} FROM points_interet ORDER BY nom`);
+const stmtTrouver = db.prepare(`SELECT ${COLONNES} FROM points_interet WHERE id = ?`);
 
 export function lister() {
-  return pointsDinteret;
+  return stmtLister.all();
+}
+
+export function trouver(id) {
+  return stmtTrouver.get(Number(id));
 }

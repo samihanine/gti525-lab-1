@@ -1,20 +1,24 @@
 import { useDataset } from "../hooks/useDataset.js";
 
 /**
- * Points d'intérêt, servis par l'API dorsale (phase 2) :
- * GET /gti525/v1/pointsdinteret (poi.csv converti en JSON, clés du jeu de
- * données ouvertes conservées). Le jeu ne contient que des fontaines à
- * boire : le « type » est fixé à « fontaine », comme en phase 1.
+ * Points d'intérêt, servis par l'API dorsale : GET /gti525/v1/pointsdinteret.
+ * Depuis la phase 3 la ressource vient de la table `points_interet` (T1.2) et
+ * expose des colonnes normalisées ; la frontale n'a plus qu'à compléter les
+ * valeurs absentes pour l'affichage.
  */
 function mapPoi(text) {
-  return JSON.parse(text).map((r) => ({
-    id: r.ID,
-    type: "fontaine",
-    nom: r.Nom_parc_lieu || "—",
-    arrondissement: r.Arrondissement || "—",
-    intersection: r.Intersection || "—",
-    lat: Number(r.Latitude),
-    lng: Number(r.Longitude),
+  return JSON.parse(text).map((p) => ({
+    id: String(p.id),
+    type: p.type,
+    nom: p.nom || "—",
+    arrondissement: p.arrondissement || "—",
+    intersection: p.intersection || "—",
+    etat: p.etat || null,
+    places: p.places,
+    horaire: p.horaire || null,
+    remarque: p.remarque || null,
+    lat: p.latitude,
+    lng: p.longitude,
   }));
 }
 

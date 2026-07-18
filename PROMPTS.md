@@ -630,3 +630,28 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   populaire reste du SQL pur. Rejeté aussi : stocker les 103 603 sommets dans
   une table de points « pour faire du vrai géospatial » — aucune requête du
   projet n'en a besoin.
+
+### [IA] Modèles dorsaux rebranchés sur SQL (Maissane)
+- **Prompt :** « Réécris `server/models/compteurs.js`, `poi.js` et `pistes.js`
+  pour lire dans la base au lieu des fichiers chargés en mémoire. Requêtes
+  préparées, paramètres liés. `/pistes` doit continuer à renvoyer une
+  FeatureCollection identique pour la frontale. »
+- **Accepté :** disparition complète des lectures de fichiers dans
+  `server/models` (plus de `readFileSync`, plus de `parseCsv` côté serveur),
+  requêtes préparées au chargement du module, `geometrie`/`proprietes`
+  ré-assemblées en Feature — la carte, la légende et les statistiques de la
+  phase 2 continuent de fonctionner sans toucher à la frontale.
+- **Modifié :** l'IA voulait conserver les clés brutes du CSV des POI
+  (`Nom_parc_lieu`, `Proximité_jeux_repère`) « pour ne rien casser ». Nous
+  assumons l'inverse de la décision de la phase 2 : la ressource devient
+  inscriptible (T2.5) et filtrable en SQL, des colonnes normalisées
+  (`nom`, `intersection`, `etat`…) sont donc indispensables — le mappage de
+  `src/data/poi.js` est adapté dans le même commit pour que l'application reste
+  fonctionnelle à chaque étape. L'IA avait aussi gardé un cache mémoire du
+  GeoJSON « pour la performance » : mesuré à 0,29 s pour les 10 Mo servis
+  depuis la base, inutile, et il aurait empêché les filtres SQL qui arrivent
+  ensuite.
+- **Rejeté :** interpoler les noms de colonnes dans les requêtes pour
+  factoriser (`SELECT ${colonnes} FROM ${table}`) — seule la liste de colonnes,
+  constante du module, est interpolée ; aucune valeur venant de l'utilisateur
+  n'entre dans une chaîne SQL (pénalité P8).

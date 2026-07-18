@@ -1,37 +1,20 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { parseCsv } from "../../src/lib/csv.js";
+import db from "./db.js";
 
 /**
- * Modèle des compteurs (patron du cours 8) : la liste est chargée une fois au
- * démarrage depuis compteurs.csv — le fichier enrichi de la phase 1, avec sa
- * colonne Arrondissement — et indexée par id pour des recherches en O(1).
- * On réutilise le parseur CSV de la frontale : même module ESM, zéro
- * duplication. Aucune dépendance à Express ici.
+ * Modèle des compteurs. Depuis la phase 3 (T1.2), la source n'est plus
+ * `compteurs.csv` chargé en mémoire au démarrage mais la table `compteurs` de
+ * la base : c'est SQL qui filtre, trie et pagine. Requêtes préparées une seule
+ * fois, exclusivement à paramètres liés « ? ».
  */
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CSV_PATH = path.resolve(__dirname, "..", "..", "data", "compteurs.csv");
+const COLONNES = "id, nom, statut, annee_implante, arrondissement, latitude, longitude";
 
-const parIdCompteur = new Map(
-  parseCsv(readFileSync(CSV_PATH, "utf-8")).map((r) => [
-    r.ID,
-    {
-      id: Number(r.ID),
-      nom: r.Nom,
-      statut: r.Statut,
-      annee_implante: Number(r.Annee_implante) || null,
-      arrondissement: r.Arrondissement || null,
-      latitude: Number(r.Latitude),
-      longitude: Number(r.Longitude),
-    },
-  ]),
-);
+const stmtLister = db.prepare(`SELECT ${COLONNES} FROM compteurs ORDER BY nom`);
+const stmtTrouver = db.prepare(`SELECT ${COLONNES} FROM compteurs WHERE id = ?`);
 
 export function lister() {
-  return [...parIdCompteur.values()];
+  return stmtLister.all();
 }
 
 export function trouver(id) {
-  return parIdCompteur.get(String(id));
+  return stmtTrouver.get(Number(id));
 }
