@@ -672,3 +672,27 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
 - **Rejeté :** générer une spécification OpenAPI complète avec `swagger-ui` —
   l'énoncé demande un JSON simple à la racine ; une interface Swagger ajouterait
   une dépendance et une deuxième source de vérité à maintenir.
+
+### [IA] Pagination et filtres SQL sur /compteurs, fiche /compteurs/:id (Maissane)
+- **Prompt :** « Implémente T2.1 et T2.2 : `GET /compteurs` paginé
+  (`page`, `limite`) et filtré (`nom` en recherche textuelle, `arrondissement`,
+  `implantation` = année minimale), réponse `{ donnees, total, page, limite }`,
+  tout délégué à SQL ; `GET /compteurs/:id` renvoie la fiche sans les passages
+  (404 si inconnu). Validation Zod comme pour les passages. »
+- **Accepté :** clause `WHERE` composée de fragments constants et de paramètres
+  nommés, `COUNT(*)` séparé pour le `total` avant pagination, schéma Zod
+  mutualisé (`champsPagination`, `reponsePaginee`) réutilisable par les autres
+  collections, `LIMIT/OFFSET` calculés à partir de `page`.
+- **Modifié :** trois corrections sur le code généré. (1) Le filtre `nom` était
+  écrit `nom LIKE '%' || :nom || '%'` sans clause `ESCAPE` : une recherche
+  contenant `%` ou `_` devenait un joker — ajout de `motifLike()` qui échappe
+  `%`, `_` et `\`, et de `ESCAPE '\'`. (2) `limite` n'était pas bornée :
+  `?limite=1000000` aurait renvoyé toute la table et vidé l'intérêt de la
+  pagination — plafond à 100, défaut 20. (3) `z.coerce.number()` acceptait
+  `?page=0` et `?page=-3` (décalage négatif accepté par SQLite, résultats
+  silencieusement décalés) — `.int().min(1)` ajouté et vérifié par test.
+- **Rejeté :** un ORM ou un « query builder » (Knex) pour composer le `WHERE` —
+  trois filtres, deux tables : le gain serait nul face à une dépendance qui
+  masque le SQL que nous devons pouvoir défendre en démonstration. Rejeté
+  également : renvoyer `total` seulement en en-tête HTTP (`X-Total-Count`) —
+  l'énoncé impose l'enveloppe `{ donnees, total, page, limite }`.

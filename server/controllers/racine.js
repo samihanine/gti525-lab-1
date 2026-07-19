@@ -15,7 +15,20 @@ const POINTS_DE_TERMINAISON = [
   {
     methode: "GET",
     chemin: "/compteurs",
-    description: "Collection des compteurs de passages cyclistes.",
+    description: "Liste paginée des compteurs de passages cyclistes.",
+    parametres: {
+      page: "numéro de page, à partir de 1 (défaut : 1)",
+      limite: "nombre d'éléments par page, 1 à 100 (défaut : 20)",
+      nom: "recherche textuelle sur le nom du compteur",
+      arrondissement: "nom exact de l'arrondissement",
+      implantation: "année minimale d'implantation",
+    },
+    reponse: "{ donnees, total, page, limite }",
+  },
+  {
+    methode: "GET",
+    chemin: "/compteurs/:id",
+    description: "Informations d'un compteur, sans ses passages.",
   },
   {
     methode: "GET",

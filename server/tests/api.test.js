@@ -11,14 +11,49 @@ import app from "../app.js";
  */
 const ID_CONNU = "100003032";
 
-test("GET /gti525/v1/compteurs/ renvoie la collection des compteurs", async () => {
-  const res = await request(app).get("/gti525/v1/compteurs/");
+test("GET /compteurs renvoie une page enveloppée { donnees, total, page, limite }", async () => {
+  const res = await request(app).get("/gti525/v1/compteurs?limite=100");
   assert.equal(res.status, 200);
-  assert.ok(Array.isArray(res.body), "la réponse doit être un tableau");
-  assert.ok(res.body.length > 0, "la collection ne doit pas être vide");
-  const berri = res.body.find((c) => String(c.id) === ID_CONNU);
+  assert.ok(Array.isArray(res.body.donnees), "donnees doit être un tableau");
+  assert.equal(res.body.page, 1);
+  assert.equal(res.body.limite, 100);
+  assert.equal(res.body.donnees.length, res.body.total);
+  const berri = res.body.donnees.find((c) => String(c.id) === ID_CONNU);
   assert.ok(berri, "le compteur de référence doit être présent");
   assert.equal(berri.nom, "Berri1");
+});
+
+test("GET /compteurs pagine et filtre par la base", async () => {
+  const page1 = await request(app).get("/gti525/v1/compteurs?limite=5&page=1");
+  const page2 = await request(app).get("/gti525/v1/compteurs?limite=5&page=2");
+  assert.equal(page1.body.donnees.length, 5);
+  assert.notEqual(page1.body.donnees[0].id, page2.body.donnees[0].id);
+  assert.equal(page1.body.total, page2.body.total);
+
+  const filtre = await request(app).get("/gti525/v1/compteurs?nom=Berri&limite=100");
+  assert.ok(filtre.body.total > 0);
+  assert.ok(filtre.body.total < page1.body.total, "le filtre doit réduire le total");
+  for (const c of filtre.body.donnees) assert.match(c.nom, /Berri/i);
+});
+
+test("GET /compteurs/:id renvoie un compteur, 404 sinon", async () => {
+  const trouve = await request(app).get(`/gti525/v1/compteurs/${ID_CONNU}`);
+  assert.equal(trouve.status, 200);
+  assert.equal(trouve.body.nom, "Berri1");
+  assert.ok(!("passages" in trouve.body), "la fiche ne contient pas les passages");
+
+  const absent = await request(app).get("/gti525/v1/compteurs/999999999");
+  assert.equal(absent.status, 404);
+  assert.match(absent.body.erreur, /introuvable/i);
+});
+
+test("GET /gti525/v1/ documente les points de terminaison", async () => {
+  const res = await request(app).get("/gti525/v1/");
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.pointsDeTerminaison));
+  for (const p of res.body.pointsDeTerminaison) {
+    assert.ok(p.methode && p.chemin && p.description, "verbe, chemin et description requis");
+  }
 });
 
 test("GET /compteurs/:id/passages agrège par jour sur la période demandée", async () => {

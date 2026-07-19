@@ -1,13 +1,50 @@
 import { z } from "zod";
 import * as compteurs from "../models/compteurs.js";
 import * as passages from "../models/passages.js";
+import {
+  champsPagination,
+  reponsePaginee,
+  validerRequete,
+} from "./pagination.js";
 
 /**
- * Contrôleurs des compteurs. Format d'erreur imposé par l'énoncé (T4.4) :
+ * Contrôleurs des compteurs. Format d'erreur imposé par l'énoncé :
  * statut HTTP approprié + objet { erreur: "…" }, jamais de stack trace.
  */
+
+// Contrat de GET /compteurs (T2.1) : pagination + trois filtres, tous délégués
+// à la base. `implantation` est une année MINIMALE d'implantation.
+const listeQuerySchema = z.object({
+  ...champsPagination,
+  nom: z.string().trim().min(1).optional(),
+  arrondissement: z.string().trim().min(1).optional(),
+  implantation: z.coerce
+    .number({ error: "implantation doit être une année." })
+    .int("implantation doit être une année entière.")
+    .min(1900, "implantation doit être une année plausible.")
+    .max(2100, "implantation doit être une année plausible.")
+    .optional(),
+});
+
 export function listerCompteurs(req, res) {
-  res.json(compteurs.lister());
+  const parametres = validerRequete(listeQuerySchema, req, res);
+  if (!parametres) return;
+  res.json(reponsePaginee(compteurs.lister(parametres), parametres));
+}
+
+/** GET /compteurs/:id — informations d'un compteur, sans ses passages (T2.2). */
+export function trouverCompteur(req, res) {
+  const { id } = req.params;
+  if (!/^\d+$/.test(id)) {
+    return res
+      .status(400)
+      .json({ erreur: "L'identifiant de compteur doit être numérique." });
+  }
+  const compteur = compteurs.trouver(id);
+  if (!compteur) {
+    return res.status(404).json({ erreur: `Compteur ${id} introuvable.` });
+  }
+  res.json(compteur);
 }
 
 /** "20240615" → "2024-06-15", après vérification que la date existe vraiment. */

@@ -1,13 +1,14 @@
 import { useDataset } from "../hooks/useDataset.js";
 
 /**
- * Compteurs de passages cyclistes, servis par l'API dorsale (phase 2) :
- * GET /gti525/v1/compteurs/. La colonne « Arrondissement » enrichie en
- * phase 1 (jointure spatiale hors ligne) reste portée par le CSV côté
- * serveur. En dev, Vite proxifie /gti525 vers le port 8080.
+ * Compteurs de passages cyclistes, servis par l'API dorsale :
+ * GET /gti525/v1/compteurs. Depuis la phase 3 la réponse est paginée
+ * ({ donnees, total, page, limite }) et la collection complète (78 compteurs)
+ * tient dans une page à la limite maximale — c'est ce que demandent la carte et
+ * les vues qui ont besoin de tous les points.
  */
 function mapCompteurs(text) {
-  return JSON.parse(text).map((c) => ({
+  return JSON.parse(text).donnees.map((c) => ({
     id: String(c.id),
     nom: c.nom,
     statut: c.statut,
@@ -19,5 +20,5 @@ function mapCompteurs(text) {
 }
 
 export function useCompteurs() {
-  return useDataset("gti525/v1/compteurs/", mapCompteurs);
+  return useDataset("gti525/v1/compteurs?limite=100", mapCompteurs);
 }
