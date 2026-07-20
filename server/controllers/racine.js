@@ -33,10 +33,11 @@ const POINTS_DE_TERMINAISON = [
   {
     methode: "GET",
     chemin: "/compteurs/:id/passages",
-    description: "Passages d'un compteur agrégés par jour sur une période.",
+    description: "Passages d'un compteur agrégés sur une période.",
     parametres: {
-      debut: "date de début, format YYYYMMDD (obligatoire)",
-      fin: "date de fin, format YYYYMMDD (obligatoire)",
+      debut: "date de début, format YYYY-MM-DD (obligatoire)",
+      fin: "date de fin, format YYYY-MM-DD (obligatoire)",
+      intervalle: "jour, semaine ou mois (défaut : jour)",
     },
   },
   {
@@ -59,7 +60,13 @@ const POINTS_DE_TERMINAISON = [
     parametres: {
       arrondissement: "ne garde que les pistes traversant cet arrondissement",
       categorie: "rev, partagee, protegee ou sentier (annexe 1)",
+      populaireDebut:
+        "active les « pistes populaires » : début de la période, YYYY-MM-DD",
+      populaireFin: "fin de la période des « pistes populaires », YYYY-MM-DD",
     },
+    reponse:
+      "FeatureCollection ; avec populaireDebut/populaireFin, ajoute " +
+      "periode et arrondissementsPopulaires (passages, compteurs, ratio)",
   },
 ];
 

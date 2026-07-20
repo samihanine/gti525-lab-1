@@ -723,3 +723,33 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   exactement le genre de chiffre faux que la phase 3 sanctionne ; on répond 400.
   Rejeté aussi : paginer `/pistes` — l'énoncé demande une FeatureCollection, et
   une carte ne peut pas se dessiner par tranches de 20 segments.
+
+### [IA] Agrégation jour/semaine/mois et pistes populaires (Maissane)
+- **Prompt :** « Termine T2.3 et T3.2. Passages : ajoute le paramètre
+  `intervalle` (jour, semaine, mois) et passe les dates au format YYYY-MM-DD
+  imposé par la phase 3. Pistes populaires : les trois arrondissements au plus
+  fort ratio Σ passages / N compteurs sur la période demandée, puis toutes les
+  pistes qui les traversent, avec le classement dans la réponse. »
+- **Accepté :** une requête préparée par intervalle (les trois expressions de
+  regroupement sont des constantes du module, donc préparables au chargement),
+  `date(date_heure, 'weekday 0', '-6 days')` pour des semaines commençant le
+  lundi, `strftime('%Y-%m-01', …)` pour les mois ; ratio calculé en SQL avec
+  `COUNT(DISTINCT c.id)` ; classement renvoyé à côté de la FeatureCollection
+  pour que la démonstration montre les chiffres qui justifient la sélection.
+- **Modifié :** quatre corrections. (1) L'IA construisait l'expression de
+  regroupement par interpolation du paramètre `intervalle` dans la chaîne SQL —
+  refusé d'emblée (pénalité P8) : table d'expressions constantes indexée par une
+  valeur validée par `z.enum`. (2) Le ratio proposé était `SUM(nb_passages) /
+  COUNT(*)`, où `COUNT(*)` compte les **lignes horaires** et non les compteurs :
+  le ratio valait alors la moyenne horaire, et le classement changeait
+  complètement — corrigé en `COUNT(DISTINCT c.id)`. (3) `populaireDebut` seul
+  était accepté et la période partait silencieusement de 1970 ; les deux bornes
+  sont maintenant exigées ensemble (400 sinon). (4) La conversion
+  YYYY-MM-DD → YYYYMMDD de la modale « Passages » de la phase 2 disparaît : le
+  format de l'énoncé est désormais celui des champs `<input type="date">`.
+- **Rejeté :** filtrer les arrondissements ayant « trop peu de compteurs » pour
+  éviter qu'Outremont (1 seul compteur, 65 027 passages) ne monte sur le
+  podium — la formule est celle de l'énoncé, et écarter des données parce que le
+  résultat surprend serait précisément fabriquer un chiffre. Le classement est
+  donc renvoyé avec `passages` et `compteurs` : le résultat reste vérifiable et
+  s'explique en démonstration.

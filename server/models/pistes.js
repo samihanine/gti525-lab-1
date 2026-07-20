@@ -21,25 +21,31 @@ function versFeature(ligne) {
 }
 
 /**
- * Pistes filtrées par catégorie et/ou par arrondissement traversé (T3.1).
- * Le filtre d'arrondissement passe par un `EXISTS` sur la table de liaison :
- * une piste à cheval sur deux arrondissements ressort pour les deux, et
- * n'apparaît jamais en double.
+ * Pistes filtrées par catégorie et/ou par arrondissements traversés (T3.1,
+ * T3.2). Le filtre d'arrondissement passe par un `EXISTS` sur la table de
+ * liaison : une piste à cheval sur deux arrondissements ressort pour les deux,
+ * et n'apparaît jamais en double (un `JOIN` la dupliquerait).
+ *
+ * `arrondissements` est une liste : un seul nom pour le filtre ordinaire, les
+ * trois arrondissements les plus fréquentés pour les « pistes populaires ». Le
+ * nombre de marqueurs `?` dépend de la longueur de la liste, mais chaque valeur
+ * reste liée — aucune interpolation de donnée utilisateur.
  */
-export function lister({ arrondissement, categorie } = {}) {
+export function lister({ arrondissements = [], categorie } = {}) {
   const conditions = [];
-  const filtres = {};
+  const valeurs = [];
 
   if (categorie) {
-    conditions.push("categorie = :categorie");
-    filtres.categorie = categorie;
+    conditions.push("categorie = ?");
+    valeurs.push(categorie);
   }
-  if (arrondissement) {
+  if (arrondissements.length > 0) {
+    const marqueurs = arrondissements.map(() => "?").join(", ");
     conditions.push(`EXISTS (
       SELECT 1 FROM piste_arrondissement a
-       WHERE a.piste_id = pistes.id AND a.arrondissement = :arrondissement
+       WHERE a.piste_id = pistes.id AND a.arrondissement IN (${marqueurs})
     )`);
-    filtres.arrondissement = arrondissement;
+    valeurs.push(...arrondissements);
   }
 
   const lignes = db
@@ -48,7 +54,7 @@ export function lister({ arrondissement, categorie } = {}) {
         ${clauseWhere(conditions)}
         ORDER BY id`,
     )
-    .all(filtres);
+    .all(valeurs);
 
   return { type: "FeatureCollection", features: lignes.map(versFeature) };
 }

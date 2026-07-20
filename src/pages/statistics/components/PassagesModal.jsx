@@ -27,7 +27,7 @@ const DATE_MAX = "2026-12-31";
 /**
  * Modale « Passages » (T2.2) : choix d'une période puis graphique du nombre
  * de passages à l'échelle journalière, alimenté par l'API
- * GET /gti525/v1/compteurs/:id/passages?debut=YYYYMMDD&fin=YYYYMMDD.
+ * GET /gti525/v1/compteurs/:id/passages?debut=YYYY-MM-DD&fin=YYYY-MM-DD.
  */
 export default function PassagesModal({ compteur, onClose }) {
   const [debut, setDebut] = useState(DEBUT_DEFAUT);
@@ -41,8 +41,8 @@ export default function PassagesModal({ compteur, onClose }) {
     let cancelled = false;
     setState({ data: null, loading: true, error: null });
 
-    const query = `debut=${debut.replaceAll("-", "")}&fin=${fin.replaceAll("-", "")}`;
-    fetch(`/gti525/v1/compteurs/${compteur.id}/passages?${query}`)
+    // L'API attend le format YYYY-MM-DD de l'énoncé, celui des champs date.
+    fetch(`/gti525/v1/compteurs/${compteur.id}/passages?debut=${debut}&fin=${fin}`)
       .then(async (res) => {
         const corps = await res.json();
         if (!res.ok) throw new Error(corps.erreur || `Erreur ${res.status}`);
