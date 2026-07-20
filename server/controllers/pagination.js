@@ -5,8 +5,11 @@ import { z } from "zod";
  * Les paramètres portent les noms de l'énoncé (`page`, `limite`) et la réponse
  * l'enveloppe { donnees, total, page, limite }.
  */
+// Le plafond n'est pas une taille de page « raisonnable » mais un garde-fou
+// contre les requêtes non bornées : les cartes (compteurs, points d'intérêt)
+// ont besoin de la collection filtrée complète en un appel.
 export const LIMITE_DEFAUT = 20;
-export const LIMITE_MAX = 100;
+export const LIMITE_MAX = 1000;
 
 export const champsPagination = {
   page: z.coerce

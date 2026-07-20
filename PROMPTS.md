@@ -696,3 +696,30 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   masque le SQL que nous devons pouvoir défendre en démonstration. Rejeté
   également : renvoyer `total` seulement en en-tête HTTP (`X-Total-Count`) —
   l'énoncé impose l'enveloppe `{ donnees, total, page, limite }`.
+
+### [IA] Pagination des points d'intérêt et filtres SQL sur /pistes (Maissane)
+- **Prompt :** « Applique le même patron à T2.4 (`GET /pointsdinteret` paginé,
+  filtres `type`, `arrondissement`, `nom`) et à T3.1 (`GET /pistes` renvoie une
+  FeatureCollection construite depuis la base, filtrable par `arrondissement` et
+  `categorie`). Le filtre d'arrondissement des pistes doit s'appuyer sur la
+  table de liaison. »
+- **Accepté :** réutilisation de `champsPagination` et `reponsePaginee`,
+  `EXISTS` sur `piste_arrondissement` (une piste à cheval sur deux
+  arrondissements ressort pour les deux sans doublon, là où un `JOIN` la
+  dupliquerait), `categorie` validée par `z.enum` sur les quatre catégories de
+  l'annexe 1.
+- **Modifié :** deux ajouts après essais. (1) La liste des types de POI était
+  jusqu'ici dérivée du jeu complet côté frontale ; avec la pagination, la page
+  courante ne suffit plus — la réponse porte désormais un champ `types` calculé
+  par un `SELECT DISTINCT`, sinon le menu de filtre ne proposerait que les types
+  présents sur la page affichée. (2) Le plafond de `limite` passe de 100 à 1000 :
+  les cartes ont besoin de la collection filtrée complète en un appel (848
+  fontaines), et l'énoncé distingue explicitement « points actuellement listés »
+  de la pagination d'affichage. Le plafond reste un garde-fou contre une requête
+  non bornée.
+- **Rejeté :** renvoyer un résultat vide pour une catégorie inconnue, comme le
+  faisait le code généré — une faute de frappe (`?categorie=protege`)
+  passerait alors pour « aucune piste dans cet arrondissement », ce qui est
+  exactement le genre de chiffre faux que la phase 3 sanctionne ; on répond 400.
+  Rejeté aussi : paginer `/pistes` — l'énoncé demande une FeatureCollection, et
+  une carte ne peut pas se dessiner par tranches de 20 segments.

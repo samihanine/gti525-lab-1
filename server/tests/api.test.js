@@ -47,6 +47,40 @@ test("GET /compteurs/:id renvoie un compteur, 404 sinon", async () => {
   assert.match(absent.body.erreur, /introuvable/i);
 });
 
+test("GET /pointsdinteret pagine et filtre par type et arrondissement", async () => {
+  const page = await request(app).get("/gti525/v1/pointsdinteret?limite=10");
+  assert.equal(page.status, 200);
+  assert.equal(page.body.donnees.length, 10);
+  assert.ok(page.body.total > 10);
+  assert.deepEqual(page.body.types, ["fontaine"]);
+
+  const filtre = await request(app).get(
+    "/gti525/v1/pointsdinteret?arrondissement=Ville-Marie&limite=1000",
+  );
+  assert.ok(filtre.body.total > 0);
+  assert.ok(filtre.body.total < page.body.total);
+  for (const p of filtre.body.donnees) assert.equal(p.arrondissement, "Ville-Marie");
+});
+
+test("GET /pistes renvoie une FeatureCollection filtrable", async () => {
+  const tout = await request(app).get("/gti525/v1/pistes?categorie=rev");
+  assert.equal(tout.status, 200);
+  assert.equal(tout.body.type, "FeatureCollection");
+  assert.ok(tout.body.features.length > 0);
+  assert.equal(tout.body.features[0].type, "Feature");
+  assert.ok(tout.body.features[0].geometry.coordinates.length > 0);
+
+  const arrondissement = await request(app).get(
+    "/gti525/v1/pistes?categorie=rev&arrondissement=Ville-Marie",
+  );
+  assert.ok(arrondissement.body.features.length > 0);
+  assert.ok(arrondissement.body.features.length < tout.body.features.length);
+
+  const invalide = await request(app).get("/gti525/v1/pistes?categorie=autoroute");
+  assert.equal(invalide.status, 400);
+  assert.match(invalide.body.erreur, /categorie/);
+});
+
 test("GET /gti525/v1/ documente les points de terminaison", async () => {
   const res = await request(app).get("/gti525/v1/");
   assert.equal(res.status, 200);

@@ -7,7 +7,7 @@ import { useDataset } from "../hooks/useDataset.js";
  * valeurs absentes pour l'affichage.
  */
 function mapPoi(text) {
-  return JSON.parse(text).map((p) => ({
+  return JSON.parse(text).donnees.map((p) => ({
     id: String(p.id),
     type: p.type,
     nom: p.nom || "—",
@@ -23,5 +23,5 @@ function mapPoi(text) {
 }
 
 export function usePoi() {
-  return useDataset("gti525/v1/pointsdinteret", mapPoi);
+  return useDataset("gti525/v1/pointsdinteret?limite=1000", mapPoi);
 }

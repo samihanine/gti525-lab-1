@@ -18,7 +18,7 @@ const POINTS_DE_TERMINAISON = [
     description: "Liste paginée des compteurs de passages cyclistes.",
     parametres: {
       page: "numéro de page, à partir de 1 (défaut : 1)",
-      limite: "nombre d'éléments par page, 1 à 100 (défaut : 20)",
+      limite: "nombre d'éléments par page, 1 à 1000 (défaut : 20)",
       nom: "recherche textuelle sur le nom du compteur",
       arrondissement: "nom exact de l'arrondissement",
       implantation: "année minimale d'implantation",
@@ -42,12 +42,24 @@ const POINTS_DE_TERMINAISON = [
   {
     methode: "GET",
     chemin: "/pointsdinteret",
-    description: "Collection des points d'intérêt (fontaines, stationnements…).",
+    description: "Liste paginée des points d'intérêt (fontaines, stationnements…).",
+    parametres: {
+      page: "numéro de page, à partir de 1 (défaut : 1)",
+      limite: "nombre d'éléments par page, 1 à 1000 (défaut : 20)",
+      nom: "recherche textuelle sur le nom du lieu",
+      type: "type de point d'intérêt (fontaine, stationnement…)",
+      arrondissement: "nom exact de l'arrondissement",
+    },
+    reponse: "{ donnees, total, page, limite, types }",
   },
   {
     methode: "GET",
     chemin: "/pistes",
     description: "Réseau cyclable au format GeoJSON (FeatureCollection).",
+    parametres: {
+      arrondissement: "ne garde que les pistes traversant cet arrondissement",
+      categorie: "rev, partagee, protegee ou sentier (annexe 1)",
+    },
   },
 ];
 
