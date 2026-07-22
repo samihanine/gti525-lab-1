@@ -7,3 +7,11 @@ dist
 data/*.db
 data/*.db-wal
 data/*.db-shm
+
+# Secrets (T4.4) : clé JWT, clé d'API du LLM. Seul .env.example est versionné.
+.env
+.env.*
+!.env.example
+
+# Journal des appels à l'assistant (données d'exploitation, pas du code)
+server/logs/

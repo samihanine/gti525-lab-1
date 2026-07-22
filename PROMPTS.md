@@ -753,3 +753,32 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   résultat surprend serait précisément fabriquer un chiffre. Le classement est
   donc renvoyé avec `passages` et `compteurs` : le résultat reste vérifiable et
   s'explique en démonstration.
+
+## Sécurité
+
+### [IA] Configuration centralisée des secrets et .env.example (Max)
+- **Prompt :** « Implémente T4.4 : un module `server/config.js` qui lit les
+  secrets depuis l'environnement (clé JWT, clé d'API du LLM, coût bcrypt, durée
+  du jeton, port), un `.env.example` documenté sans valeurs, et un `.gitignore`
+  qui garantit qu'aucun secret ne peut partir dans un commit. »
+- **Accepté :** un point d'entrée unique pour la configuration (aucun
+  `process.env` dispersé dans le reste du code), lecture du fichier par
+  `process.loadEnvFile` (Node ≥ 20.12), `.gitignore` durci en
+  `.env` + `.env.*` avec l'exception `!.env.example`, valeurs par défaut
+  raisonnables pour tout ce qui n'est pas secret.
+- **Modifié :** trois points de sécurité. (1) L'IA proposait
+  `JWT_SECRET || "dev-secret"` : un secret par défaut connu vaut absence de
+  signature — remplacé par un refus explicite au démarrage, avec le message qui
+  renvoie à `.env.example`. (2) À l'inverse, elle rendait `OPENAI_API_KEY`
+  obligatoire, ce qui aurait empêché tout le reste de l'application de démarrer
+  sans clé — elle est facultative, seule la route `/assistant` répond alors
+  « indisponible ». (3) `.env.example` contenait des valeurs d'exemple
+  ressemblant à de vraies clés (`sk-...`) : champs laissés vides, avec la
+  commande de génération du secret en commentaire.
+- **Rejeté :** la dépendance `dotenv` — Node lit désormais un `.env`
+  nativement ; une dépendance de moins dans la chaîne d'approvisionnement, dans
+  la même logique que les refus de Radix, react-leaflet ou Prisma aux phases
+  précédentes. Rejeté aussi : committer un `.env` « avec des valeurs de
+  développement pour faciliter la démo » — c'est exactement la pénalité P6, et
+  elle porte sur l'historique complet (vérifié :
+  `git log --all -- .env` ne renvoie rien).
