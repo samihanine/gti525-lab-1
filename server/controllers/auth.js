@@ -82,3 +82,12 @@ export async function connexion(req, res) {
 
   res.json(reponseSession(utilisateur, emettreJeton(utilisateur)));
 }
+
+/**
+ * GET /auth/moi — route protégée qui renvoie l'identité portée par le jeton.
+ * Elle permet à la frontale de valider au démarrage un jeton conservé du
+ * précédent passage, plutôt que de faire confiance à son contenu décodé.
+ */
+export function moi(req, res) {
+  res.json({ utilisateur: req.utilisateur });
+}

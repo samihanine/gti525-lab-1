@@ -28,6 +28,12 @@ const POINTS_DE_TERMINAISON = [
   },
   {
     methode: "GET",
+    chemin: "/auth/moi",
+    description: "Identité portée par le jeton fourni.",
+    protege: true,
+  },
+  {
+    methode: "GET",
     chemin: "/compteurs",
     description: "Liste paginée des compteurs de passages cyclistes.",
     parametres: {
@@ -91,7 +97,9 @@ export function documentation(req, res) {
     base: BASE,
     documentation:
       "Toutes les réponses sont en JSON. Les erreurs suivent le format " +
-      '{ "erreur": "…" } avec un statut HTTP approprié.',
+      '{ "erreur": "…" } avec un statut HTTP approprié. Les points de ' +
+      'terminaison marqués « protege » exigent un en-tête ' +
+      "Authorization: Bearer <jeton> obtenu par /auth/connexion.",
     pointsDeTerminaison: POINTS_DE_TERMINAISON.map((p) => ({
       ...p,
       url: `${BASE}${p.chemin === "/" ? "" : p.chemin}`,

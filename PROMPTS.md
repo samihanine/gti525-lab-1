@@ -812,3 +812,30 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   sessions ajouterait de l'état à invalider ; SHA-256 « avec un sel maison »
   proposé comme alternative à bcrypt — c'est exactement la pénalité P7, bcrypt
   intègre le sel et le facteur de coût.
+
+### [IA] Middleware Bearer et vérification effective de la signature (Max)
+- **Prompt :** « Écris le middleware de T4.3 : il lit l'en-tête
+  `Authorization: Bearer <jeton>`, vérifie la signature et met l'identité à
+  disposition des contrôleurs. Toute requête sans jeton ou avec un jeton
+  invalide reçoit 401 `{ erreur }`. Ajoute une route protégée `/auth/moi` pour
+  que la frontale puisse valider un jeton conservé. »
+- **Accepté :** middleware unique réutilisable, en-tête `WWW-Authenticate` sur
+  les refus (401 = non authentifié ; 403 aurait signifié « authentifié mais non
+  autorisé »), identité déposée dans `req.utilisateur`, `/auth/moi` comme
+  première route protégée — elle sert aussi de démonstration du 401.
+- **Modifié :** deux erreurs importantes dans le code proposé. (1) Il utilisait
+  `jwt.decode(jeton)` : cette fonction ne vérifie **rien**, elle décode du
+  base64url — n'importe qui pouvait forger un jeton en changeant `sub`.
+  Remplacé par `jwt.verify` et vérifié par un test qui reprend une signature
+  valide en modifiant la charge utile : 401. C'est précisément ce que l'énoncé
+  souligne par « vérification effective de la signature (et non simple
+  décodage) ». (2) L'en-tête était découpé par `entete.split("Bearer ")[1]`, ce
+  qui acceptait `Basic Bearer x` et se cassait sur les espaces multiples ;
+  découpage en schéma + jeton avec comparaison du schéma insensible à la casse.
+  Le domaine du `WWW-Authenticate` a par ailleurs été mis en ASCII : un accent
+  dans un en-tête HTTP ressort mal encodé (constaté avec `curl -i`).
+- **Rejeté :** appliquer le middleware globalement puis exempter les routes
+  publiques par une liste blanche — une route ajoutée par erreur deviendrait
+  silencieusement publique ou inaccessible ; la protection est déclarée route
+  par route, elle est visible dans le routeur et dans la documentation de la
+  racine (`protege: true`).
