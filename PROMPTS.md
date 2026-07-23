@@ -782,3 +782,33 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   développement pour faciliter la démo » — c'est exactement la pénalité P6, et
   elle porte sur l'historique complet (vérifié :
   `git log --all -- .env` ne renvoie rien).
+
+### [IA] Comptes utilisateurs, hachage bcrypt et émission de jetons (Max)
+- **Prompt :** « Implémente T4.1 et T4.2 : table `utilisateurs` (courriel
+  unique, mot de passe haché, métadonnées), `POST /auth/inscription` et
+  `POST /auth/connexion` avec bcrypt (≥ 10 rounds) et un JWT signé valable 24 h.
+  Isole la partie sensible dans un service dédié et valide les corps avec Zod. »
+- **Accepté :** `server/services/authentification.js` qui concentre les quatre
+  opérations sensibles (hacher, comparer, émettre, vérifier), `jsonwebtoken` et
+  `bcrypt` (les bibliothèques nommées par l'énoncé), contrainte `UNIQUE` sur le
+  courriel doublée d'un 409 explicite, table `utilisateurs` créée en
+  `CREATE TABLE IF NOT EXISTS` par le script d'import pour qu'un réimport des
+  données ouvertes ne détruise pas les comptes.
+- **Modifié :** cinq corrections, toutes liées à la sécurité. (1) Le contrôleur
+  généré renvoyait l'utilisateur complet, `mot_de_passe_hash` compris, dans la
+  réponse d'inscription — le hachage ne sort plus du serveur. (2) La connexion
+  répondait « courriel inconnu » ou « mot de passe incorrect » selon le cas :
+  cela permet d'énumérer les comptes existants ; un seul message 401 désormais.
+  (3) Le courriel n'était pas normalisé alors que la contrainte `UNIQUE` de
+  SQLite est sensible à la casse : « Demo@ETS.ca » et « demo@ets.ca » auraient
+  fait deux comptes — normalisation en minuscules à l'écriture et à la lecture,
+  vérifiée par un appel qui répond bien 409. (4) `jwt.sign` était appelé sans
+  `expiresIn` : jeton éternel, contraire à T4.1 — durée de vie configurable,
+  24 h par défaut. (5) `jwt.verify` était appelé sans restreindre les
+  algorithmes ; l'algorithme est maintenant imposé (`HS256`), ce qui ferme
+  l'attaque classique « alg: none ».
+- **Rejeté :** stocker le jeton dans un cookie de session côté serveur —
+  l'énoncé demande un jeton porteur vérifiable sans état, et une table de
+  sessions ajouterait de l'état à invalider ; SHA-256 « avec un sel maison »
+  proposé comme alternative à bcrypt — c'est exactement la pénalité P7, bcrypt
+  intègre le sel et le facteur de coût.

@@ -13,6 +13,20 @@ const POINTS_DE_TERMINAISON = [
     description: "Documentation de l'API : liste des points de terminaison.",
   },
   {
+    methode: "POST",
+    chemin: "/auth/inscription",
+    description: "Crée un compte et renvoie un jeton.",
+    corps: { courriel: "courriel unique", motDePasse: "8 caractères minimum", nom: "facultatif" },
+    reponse: "{ jeton, expireDansSecondes, utilisateur }",
+  },
+  {
+    methode: "POST",
+    chemin: "/auth/connexion",
+    description: "Vérifie les identifiants et émet un jeton (401 sinon).",
+    corps: { courriel: "courriel du compte", motDePasse: "mot de passe" },
+    reponse: "{ jeton, expireDansSecondes, utilisateur }",
+  },
+  {
     methode: "GET",
     chemin: "/compteurs",
     description: "Liste paginée des compteurs de passages cyclistes.",

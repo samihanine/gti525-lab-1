@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import racineRouter from "./routers/racine.js";
+import authRouter from "./routers/auth.js";
 import compteursRouter from "./routers/compteurs.js";
 import pistesRouter from "./routers/pistes.js";
 import poiRouter from "./routers/poi.js";
@@ -17,8 +18,13 @@ const DIST = path.resolve(__dirname, "..", "dist");
 
 const app = express();
 
+// Corps JSON des requêtes d'écriture (authentification, points d'intérêt).
+// Taille bornée : un corps de plusieurs mégaoctets n'a aucune raison d'être ici.
+app.use(express.json({ limit: "64kb" }));
+
 // API REST (architecture en tiers du cours 8 : routeurs → contrôleurs → modèles).
 app.use("/gti525/v1", racineRouter);
+app.use("/gti525/v1", authRouter);
 app.use("/gti525/v1", compteursRouter);
 app.use("/gti525/v1", pistesRouter);
 app.use("/gti525/v1", poiRouter);
@@ -49,6 +55,11 @@ app.use((req, res) => {
 // { erreur } générique — jamais de stack trace ni de message interne.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  // Corps JSON illisible ou trop volumineux : c'est une faute du client, pas
+  // une panne du serveur — 400 explicite plutôt qu'un 500 trompeur.
+  if (err.type === "entity.parse.failed" || err.type === "entity.too.large") {
+    return res.status(400).json({ erreur: "Corps de requête JSON invalide ou trop volumineux." });
+  }
   console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, err);
   res.status(500).json({ erreur: "Erreur interne du serveur." });
 });

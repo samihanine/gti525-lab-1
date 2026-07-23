@@ -253,6 +253,23 @@ function importerPistes() {
   return { total, liens };
 }
 
+// --- Utilisateurs ------------------------------------------------------------
+
+// Seule table qui ne vient d'aucun fichier source (T4.1) : elle n'est donc
+// jamais supprimée par un réimport, sinon les comptes créés disparaîtraient.
+// Le mot de passe n'est stocké que sous forme de hachage bcrypt.
+function creerTableUtilisateurs() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS utilisateurs (
+      id                INTEGER PRIMARY KEY AUTOINCREMENT,
+      courriel          TEXT NOT NULL UNIQUE,
+      mot_de_passe_hash TEXT NOT NULL,
+      nom               TEXT,
+      cree_le           TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+}
+
 // --- Orchestration -----------------------------------------------------------
 
 const passages = importerPassages();
@@ -263,6 +280,7 @@ console.log(
   `reseau_cyclable.geojson : ${pistes.total} pistes importées, ` +
     `${pistes.liens} rattachements à un arrondissement`,
 );
+creerTableUtilisateurs();
 
 db.close();
 console.log(`Terminé : ${passages} passages horaires dans ${DB_PATH}`);
