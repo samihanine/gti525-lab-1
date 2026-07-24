@@ -71,7 +71,32 @@ const POINTS_DE_TERMINAISON = [
       type: "type de point d'intérêt (fontaine, stationnement…)",
       arrondissement: "nom exact de l'arrondissement",
     },
-    reponse: "{ donnees, total, page, limite, types }",
+    reponse: "{ donnees, total, page, limite, types, typesAcceptes }",
+  },
+  {
+    methode: "GET",
+    chemin: "/pointsdinteret/:id",
+    description: "Un point d'intérêt par son identifiant.",
+  },
+  {
+    methode: "POST",
+    chemin: "/pointsdinteret",
+    description:
+      "Crée un point d'intérêt. Champs selon le type : fontaine (etat), " +
+      "stationnement (places), atelier (horaire), autre.",
+    protege: true,
+  },
+  {
+    methode: "PUT",
+    chemin: "/pointsdinteret/:id",
+    description: "Remplace un point d'intérêt existant.",
+    protege: true,
+  },
+  {
+    methode: "DELETE",
+    chemin: "/pointsdinteret/:id",
+    description: "Supprime un point d'intérêt.",
+    protege: true,
   },
   {
     methode: "GET",

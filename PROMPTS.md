@@ -839,3 +839,32 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   silencieusement publique ou inaccessible ; la protection est déclarée route
   par route, elle est visible dans le routeur et dans la documentation de la
   racine (`protege: true`).
+
+### [IA] CRUD des points d'intérêt protégé par jeton (Max)
+- **Prompt :** « Implémente T2.5 : POST, PUT et DELETE sur `/pointsdinteret`,
+  protégés par le middleware, avec validation Zod. Les champs dépendent du type
+  (fontaine → état, stationnement → places, atelier → horaire, autre) puisque le
+  formulaire de la frontale s'y adaptera (T5.2). Ajoute aussi
+  `GET /pointsdinteret/:id`. »
+- **Accepté :** union discriminée Zod sur `type` — il devient structurellement
+  impossible d'enregistrer une fontaine sans état ou un stationnement sans
+  places ; `201` + en-tête `Location` à la création, `204` sans corps à la
+  suppression, `404` quand l'identifiant est inconnu ; requêtes préparées
+  construites à partir de la liste de colonnes du module (aucune valeur
+  interpolée) ; la liste des types acceptés est renvoyée avec la collection pour
+  que la frontale n'en garde pas une copie divergente.
+- **Modifié :** trois corrections. (1) Le `PUT` généré faisait une fusion
+  partielle (`COALESCE(:champ, champ)`) : un PUT est un remplacement, et cette
+  forme rendait impossible l'effacement d'un champ facultatif — les champs
+  absents sont désormais explicitement mis à NULL. (2) Aucune borne sur les
+  coordonnées : un point à Paris (48,85 / 2,35), ou une latitude et une
+  longitude inversées, étaient acceptés et cassaient le cadrage de la carte —
+  bornes de la région de Montréal ajoutées, avec un message explicite. (3) La
+  suppression renvoyait `200 { message: "supprimé" }` ; `204` sans corps est la
+  réponse correcte et évite d'inventer un format de réponse de plus.
+- **Rejeté :** un statut `403` pour les requêtes sans jeton, comme le proposait
+  l'IA — l'énoncé et la sémantique HTTP demandent `401` (non authentifié) ;
+  `403` signifie « authentifié mais non autorisé ». Rejeté aussi : une
+  suppression logique (colonne `supprime`) « pour ne pas perdre de données » —
+  l'énoncé demande DELETE, et une donnée masquée qui ressort par une requête
+  oubliée est un piège de démonstration.

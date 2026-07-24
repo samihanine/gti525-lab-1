@@ -61,3 +61,53 @@ export function typesDisponibles() {
     .all()
     .map((r) => r.type);
 }
+
+// --- Écriture (T2.5, routes protégées par jeton) -----------------------------
+
+// Les colonnes facultatives non fournies sont explicitement mises à NULL : un
+// PUT est un remplacement complet de la ressource, pas une fusion partielle.
+const CHAMPS = [
+  "type",
+  "nom",
+  "arrondissement",
+  "intersection",
+  "etat",
+  "places",
+  "horaire",
+  "remarque",
+  "latitude",
+  "longitude",
+];
+
+const stmtCreer = db.prepare(`
+  INSERT INTO points_interet (${CHAMPS.join(", ")})
+  VALUES (${CHAMPS.map((c) => `:${c}`).join(", ")})
+`);
+
+const stmtModifier = db.prepare(`
+  UPDATE points_interet
+     SET ${CHAMPS.map((c) => `${c} = :${c}`).join(", ")}
+   WHERE id = :id
+`);
+
+const stmtSupprimer = db.prepare("DELETE FROM points_interet WHERE id = ?");
+
+/** Complète les champs absents par NULL pour satisfaire les paramètres nommés. */
+function valeurs(point) {
+  return Object.fromEntries(CHAMPS.map((champ) => [champ, point[champ] ?? null]));
+}
+
+export function creer(point) {
+  const { lastInsertRowid } = stmtCreer.run(valeurs(point));
+  return trouver(lastInsertRowid);
+}
+
+/** Renvoie la ressource modifiée, ou `undefined` si l'identifiant est inconnu. */
+export function modifier(id, point) {
+  const { changes } = stmtModifier.run({ ...valeurs(point), id: Number(id) });
+  return changes === 0 ? undefined : trouver(id);
+}
+
+export function supprimer(id) {
+  return stmtSupprimer.run(Number(id)).changes > 0;
+}
