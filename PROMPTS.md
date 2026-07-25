@@ -895,3 +895,34 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   dont nous n'utiliserions qu'une fraction, et l'énoncé parle d'une
   « limitation de débit simple ». Rejeté aussi : Redis comme magasin partagé —
   pertinent avec plusieurs instances, hors sujet pour un serveur unique.
+
+## Revue critique
+
+### [IA] Tests fonctionnels de la sécurité et du CRUD (Max)
+- **Prompt :** « Étends la suite `node:test` + supertest de la phase 2 :
+  pagination et filtres délégués à la base, racine documentée, intervalles
+  d'agrégation, pistes populaires, inscription / connexion, refus 401 (sans
+  jeton et avec jeton falsifié), cycle complet créer / lire / modifier /
+  supprimer un point d'intérêt, validation par type. »
+- **Accepté :** 17 tests sur l'application exportée (toujours sans ouvrir de
+  port), assertions sur des valeurs réellement vérifiables (somme des passages
+  identique quel que soit l'intervalle, classement décroissant des
+  arrondissements populaires, `Location` renvoyé à la création), compte de test
+  réutilisé d'une exécution à l'autre (201 la première fois, 409 ensuite).
+- **Modifié :** quatre corrections. (1) Le test du jeton invalide utilisait la
+  chaîne `"faux-jeton"` : il passait aussi avec `jwt.decode`, donc il ne
+  prouvait rien. Réécrit pour reprendre une signature valide en modifiant la
+  charge utile (`sub: 999999`) — c'est ce cas-là qui distingue vérification et
+  décodage. (2) Les tests appelaient `/auth/connexion` à chaque cas et
+  finissaient par déclencher notre propre limitation de débit au bout de deux
+  exécutions : le jeton est maintenant obtenu une seule fois pour toute la
+  suite, et le plafond `/auth` est passé à 30 par tranche de 5 minutes.
+  Vérifié : deux exécutions consécutives passent. (3) Ajout d'assertions
+  d'absence — ni mot de passe ni hachage `$2b$…` dans la réponse d'inscription —
+  que l'IA n'avait pas prévues. (4) Le cycle CRUD ne nettoyait pas derrière lui
+  et faisait grossir la table à chaque exécution ; il termine par la
+  suppression, ce qui teste en même temps le `204` puis le `404`.
+- **Rejeté :** une base de test séparée créée et détruite à chaque exécution —
+  l'import complet prend 6 s et les assertions portent justement sur les vraies
+  données (Berri1, Ville-Marie, périodes 2024) ; nous testons donc sur la base
+  réelle, en nous limitant à des écritures que les tests annulent eux-mêmes.

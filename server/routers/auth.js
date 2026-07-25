@@ -11,7 +11,7 @@ const router = Router();
 // d'essais est le premier signe d'une attaque par dictionnaire.
 const limiteAuth = limiterDebit({
   nom: "auth",
-  maximum: 20,
+  maximum: 30,
   fenetreMs: 5 * 60 * 1000,
 });
 

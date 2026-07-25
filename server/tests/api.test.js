@@ -4,12 +4,32 @@ import request from "supertest";
 import app from "../app.js";
 
 /**
- * Tests fonctionnels de l'API (C4, T5.A.4) — exécution : bun run test.
- * Prérequis : la base SQLite doit exister (bun run db:import).
+ * Tests fonctionnels de l'API — exécution : bun run test.
+ * Prérequis : la base SQLite doit exister (bun run db:import) et .env être
+ * renseigné (JWT_SECRET), comme pour le serveur lui-même.
+ *
  * Le compteur 100003032 (Berri1, actif depuis 2010) sert de référence : il a
  * des passages sur toute la période 2022-2026 du jeu de données.
  */
 const ID_CONNU = "100003032";
+
+// Compte de test réutilisé d'une exécution à l'autre : l'inscription répond 201
+// la première fois, 409 ensuite — les deux issues sont acceptables ici.
+const COMPTE = { courriel: "tests@ets.ca", motDePasse: "tests-gti525" };
+
+// Le jeton est obtenu une seule fois pour toute la suite : les routes /auth sont
+// limitées en débit, une connexion par test finirait par déclencher un 429.
+let sessionDeTest;
+
+function jetonDeTest() {
+  sessionDeTest ??= (async () => {
+    await request(app).post("/gti525/v1/auth/inscription").send(COMPTE);
+    const res = await request(app).post("/gti525/v1/auth/connexion").send(COMPTE);
+    assert.equal(res.status, 200, "la connexion du compte de test doit réussir");
+    return res.body.jeton;
+  })();
+  return sessionDeTest;
+}
 
 test("GET /compteurs renvoie une page enveloppée { donnees, total, page, limite }", async () => {
   const res = await request(app).get("/gti525/v1/compteurs?limite=100");
@@ -166,4 +186,149 @@ test("les pistes populaires renvoient le classement qui les justifie (T3.2)", as
   const incomplet = await request(app).get("/gti525/v1/pistes?populaireDebut=2024-06-01");
   assert.equal(incomplet.status, 400);
   assert.match(incomplet.body.erreur, /ensemble/);
+});
+
+// --- Authentification (T4) ---------------------------------------------------
+
+test("l'inscription hache le mot de passe et émet un jeton", async () => {
+  const res = await request(app).post("/gti525/v1/auth/inscription").send(COMPTE);
+  assert.ok([201, 409].includes(res.status), "compte créé ou déjà existant");
+
+  if (res.status === 201) {
+    assert.ok(res.body.jeton, "un jeton doit être émis");
+    assert.equal(res.body.utilisateur.courriel, COMPTE.courriel);
+  }
+  assert.ok(!res.text.includes(COMPTE.motDePasse), "le mot de passe ne doit jamais être renvoyé");
+  assert.ok(!/\$2[aby]\$/.test(res.text), "le hachage ne doit jamais être renvoyé");
+});
+
+test("une connexion avec un mauvais mot de passe répond 401 sans indice", async () => {
+  const res = await request(app)
+    .post("/gti525/v1/auth/connexion")
+    .send({ courriel: COMPTE.courriel, motDePasse: "mauvais-mot-de-passe" });
+  assert.equal(res.status, 401);
+  // Le message est le même que pour un courriel inconnu : pas d'énumération.
+  assert.match(res.body.erreur, /Courriel ou mot de passe incorrect/);
+});
+
+test("GET /auth/moi refuse l'absence de jeton et le jeton falsifié", async () => {
+  const sansJeton = await request(app).get("/gti525/v1/auth/moi");
+  assert.equal(sansJeton.status, 401);
+  assert.match(sansJeton.headers["www-authenticate"], /^Bearer/);
+
+  const jeton = await jetonDeTest();
+  const [entete, charge, signature] = jeton.split(".");
+  const chargeModifiee = Buffer.from(
+    JSON.stringify({ ...JSON.parse(Buffer.from(charge, "base64url")), sub: 999999 }),
+  ).toString("base64url");
+
+  // Charge utile réécrite, signature d'origine : un simple décodage l'accepterait.
+  const falsifie = await request(app)
+    .get("/gti525/v1/auth/moi")
+    .set("Authorization", `Bearer ${entete}.${chargeModifiee}.${signature}`);
+  assert.equal(falsifie.status, 401);
+
+  const valide = await request(app)
+    .get("/gti525/v1/auth/moi")
+    .set("Authorization", `Bearer ${jeton}`);
+  assert.equal(valide.status, 200);
+  assert.equal(valide.body.utilisateur.courriel, COMPTE.courriel);
+});
+
+// --- Points d'intérêt : écriture protégée (T2.5) ------------------------------
+
+test("les écritures sur /pointsdinteret exigent un jeton valide (401)", async () => {
+  const corps = { type: "autre", nom: "Sans jeton", latitude: 45.5, longitude: -73.6 };
+
+  const sansJeton = await request(app).post("/gti525/v1/pointsdinteret").send(corps);
+  assert.equal(sansJeton.status, 401);
+
+  const jetonBidon = await request(app)
+    .post("/gti525/v1/pointsdinteret")
+    .set("Authorization", "Bearer pas-un-jeton")
+    .send(corps);
+  assert.equal(jetonBidon.status, 401);
+
+  const modification = await request(app).put("/gti525/v1/pointsdinteret/1").send(corps);
+  assert.equal(modification.status, 401);
+
+  const suppression = await request(app).delete("/gti525/v1/pointsdinteret/1");
+  assert.equal(suppression.status, 401);
+});
+
+test("cycle complet création, lecture, modification, suppression avec jeton", async () => {
+  const jeton = await jetonDeTest();
+  const authentifie = (requete) => requete.set("Authorization", `Bearer ${jeton}`);
+
+  const cree = await authentifie(request(app).post("/gti525/v1/pointsdinteret")).send({
+    type: "stationnement",
+    nom: "Support à vélos de test",
+    arrondissement: "Ville-Marie",
+    places: 12,
+    latitude: 45.5231,
+    longitude: -73.5729,
+  });
+  assert.equal(cree.status, 201);
+  assert.equal(cree.body.places, 12);
+  assert.equal(cree.headers.location, `/gti525/v1/pointsdinteret/${cree.body.id}`);
+
+  const id = cree.body.id;
+  const lu = await request(app).get(`/gti525/v1/pointsdinteret/${id}`);
+  assert.equal(lu.status, 200);
+  assert.equal(lu.body.nom, "Support à vélos de test");
+
+  // Un PUT remplace la ressource : les champs de l'ancien type repassent à null.
+  const modifie = await authentifie(request(app).put(`/gti525/v1/pointsdinteret/${id}`)).send({
+    type: "fontaine",
+    nom: "Fontaine de test",
+    arrondissement: "Ville-Marie",
+    etat: "Fonctionnelle",
+    latitude: 45.5231,
+    longitude: -73.5729,
+  });
+  assert.equal(modifie.status, 200);
+  assert.equal(modifie.body.etat, "Fonctionnelle");
+  assert.equal(modifie.body.places, null, "le champ de l'ancien type est effacé");
+
+  const supprime = await authentifie(request(app).delete(`/gti525/v1/pointsdinteret/${id}`));
+  assert.equal(supprime.status, 204);
+  assert.equal(supprime.text, "");
+
+  const apres = await request(app).get(`/gti525/v1/pointsdinteret/${id}`);
+  assert.equal(apres.status, 404);
+});
+
+test("la validation par type refuse les corps incomplets ou aberrants", async () => {
+  const jeton = await jetonDeTest();
+  const envoyer = (corps) =>
+    request(app)
+      .post("/gti525/v1/pointsdinteret")
+      .set("Authorization", `Bearer ${jeton}`)
+      .send(corps);
+
+  const sansEtat = await envoyer({
+    type: "fontaine",
+    nom: "Fontaine sans état",
+    latitude: 45.5,
+    longitude: -73.6,
+  });
+  assert.equal(sansEtat.status, 400);
+  assert.match(sansEtat.body.erreur, /état/i);
+
+  const horsMontreal = await envoyer({
+    type: "autre",
+    nom: "Tour Eiffel",
+    latitude: 48.8584,
+    longitude: 2.2945,
+  });
+  assert.equal(horsMontreal.status, 400);
+  assert.match(horsMontreal.body.erreur, /Montréal/);
+
+  const typeInconnu = await envoyer({
+    type: "héliport",
+    nom: "Type inconnu",
+    latitude: 45.5,
+    longitude: -73.6,
+  });
+  assert.equal(typeInconnu.status, 400);
 });
