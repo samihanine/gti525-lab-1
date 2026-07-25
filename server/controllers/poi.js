@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as poi from "../models/poi.js";
+import { journaliser } from "../services/journal.js";
 import { champsPagination, reponsePaginee, validerRequete } from "./pagination.js";
 
 /** Contrat de GET /pointsdinteret (T2.4) : pagination + trois filtres SQL. */
@@ -106,10 +107,20 @@ export function trouverPointDinteret(req, res) {
 
 // --- Écriture : réservée aux requêtes porteuses d'un jeton valide (T2.5) ------
 
+/**
+ * Piste d'audit des écritures : quelle ressource, par quel compte. L'identifiant
+ * du compte est une référence technique, pas une donnée personnelle — ni
+ * courriel ni contenu du formulaire n'est journalisé.
+ */
+function journalDecriture(evenement, req, pointId) {
+  journaliser(evenement, { pointId, utilisateurId: req.utilisateur?.id });
+}
+
 export function creerPointDinteret(req, res) {
   const donnees = validerCorps(req, res);
   if (!donnees) return;
   const point = poi.creer(donnees);
+  journalDecriture("poi_creation", req, point.id);
   res.status(201).location(`/gti525/v1/pointsdinteret/${point.id}`).json(point);
 }
 
@@ -120,6 +131,7 @@ export function modifierPointDinteret(req, res) {
   if (!donnees) return;
   const point = poi.modifier(id, donnees);
   if (!point) return introuvable(res, id);
+  journalDecriture("poi_modification", req, point.id);
   res.json(point);
 }
 
@@ -127,5 +139,6 @@ export function supprimerPointDinteret(req, res) {
   const id = identifiant(req, res);
   if (!id) return;
   if (!poi.supprimer(id)) return introuvable(res, id);
+  journalDecriture("poi_suppression", req, Number(id));
   res.status(204).end();
 }

@@ -868,3 +868,30 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   suppression logique (colonne `supprime`) « pour ne pas perdre de données » —
   l'énoncé demande DELETE, et une donnée masquée qui ressort par une requête
   oubliée est un piège de démonstration.
+
+### [IA] Limitation de débit par IP et journalisation sans données personnelles (Max)
+- **Prompt :** « Ajoute les garde-fous demandés par T6.5, réutilisables par
+  l'assistant : un middleware de limitation de débit par adresse IP et un
+  service de journalisation simple. Applique la limite aux routes
+  d'authentification. La journalisation ne doit contenir aucune donnée
+  personnelle. »
+- **Accepté :** fenêtre glissante en mémoire (le serveur est mono-processus,
+  comme la connexion SQLite : une `Map` suffit), purge des compteurs expirés à
+  chaque appel pour que la table ne grossisse pas, statut `429` avec en-tête
+  `Retry-After`, journal en JSON une ligne par événement dans `server/logs/`
+  (dossier ignoré par Git : ce sont des traces d'exploitation).
+- **Modifié :** trois points. (1) Le journal généré écrivait le courriel de
+  l'utilisateur et son adresse IP à chaque tentative de connexion — c'est
+  exactement ce que T6.5 interdit : ne subsistent que l'issue (`succes: true/false`)
+  et l'identifiant technique du compte. L'IP reste la clé en mémoire du
+  limiteur, elle n'est jamais écrite. (2) L'écriture du journal n'était pas
+  protégée : un disque plein aurait fait échouer une requête utilisateur par
+  une exception dans un `appendFileSync` — encapsulée dans un `try`. (3) La
+  limite n'était appliquée qu'à l'assistant ; nous l'étendons à `/auth`, où une
+  rafale d'essais est le premier signe d'une attaque par dictionnaire — et où
+  bcrypt à 12 rounds rend chaque essai coûteux pour le serveur lui-même.
+  Vérifié : 20 essais passent, le 21ᵉ répond 429 avec `Retry-After: 293`.
+- **Rejeté :** `express-rate-limit` — 40 lignes lisibles contre une dépendance
+  dont nous n'utiliserions qu'une fraction, et l'énoncé parle d'une
+  « limitation de débit simple ». Rejeté aussi : Redis comme magasin partagé —
+  pertinent avec plusieurs instances, hors sujet pour un serveur unique.

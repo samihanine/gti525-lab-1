@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as utilisateurs from "../models/utilisateurs.js";
+import { journaliser } from "../services/journal.js";
 import {
   dureeJetonSecondes,
   emettreJeton,
@@ -52,6 +53,7 @@ export async function inscription(req, res) {
   if (!donnees) return;
 
   if (utilisateurs.existe(donnees.courriel)) {
+    journaliser("inscription", { succes: false, raison: "courriel_existant" });
     return res.status(409).json({ erreur: "Ce courriel est déjà utilisé." });
   }
 
@@ -61,6 +63,9 @@ export async function inscription(req, res) {
     nom: donnees.nom,
   });
 
+  // Le journal ne retient que l'issue et l'identifiant technique du compte :
+  // ni courriel, ni mot de passe, ni jeton.
+  journaliser("inscription", { succes: true, utilisateurId: utilisateur.id });
   res.status(201).json(reponseSession(utilisateur, emettreJeton(utilisateur)));
 }
 
@@ -77,9 +82,11 @@ export async function connexion(req, res) {
     (await verifierMotDePasse(donnees.motDePasse, utilisateur.mot_de_passe_hash));
 
   if (!valide) {
+    journaliser("connexion", { succes: false });
     return res.status(401).json({ erreur: "Courriel ou mot de passe incorrect." });
   }
 
+  journaliser("connexion", { succes: true, utilisateurId: utilisateur.id });
   res.json(reponseSession(utilisateur, emettreJeton(utilisateur)));
 }
 
