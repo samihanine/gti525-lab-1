@@ -896,6 +896,69 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   « limitation de débit simple ». Rejeté aussi : Redis comme magasin partagé —
   pertinent avec plusieurs instances, hors sujet pour un serveur unique.
 
+## Fonctionnalité conversationnelle
+
+### [IA] Vélobot dorsal : outils SQL, ancrage et route POST /assistant (Sami)
+- **Prompt :** « Implémente le parcours “avec IA” (T6.1 à T6.6). Le Vélobot
+  répond en français à des questions sur les données du projet. Contrainte
+  absolue de T6.4 : aucun chiffre inventé — tout ce qu'il affirme doit venir de
+  la base. Utilise l'API d'OpenAI (`gpt-4.1-mini`), la clé reste côté serveur.
+  Route `POST /gti525/v1/assistant`, limitation de débit, journalisation sans
+  données personnelles, et un moyen de signaler une réponse fausse (T6.6). »
+- **Accepté :** l'appel d'outils (*tool calling*) comme mécanisme d'ancrage —
+  six outils, chacun adossé à une requête préparée de
+  `server/models/assistant.js` (statistiques de passages, comparaison de deux
+  périodes, classement des compteurs, arrondissements les plus fréquentés,
+  réseau d'un arrondissement, points d'intérêt proches). Le modèle ne voit
+  jamais la base : il choisit un outil, reçoit du JSON et rédige. Le classement
+  des arrondissements réutilise la requête de `/pistes` populaires plutôt que
+  d'en écrire une seconde version. La réponse porte les `sources` réellement
+  consultées, affichées à l'utilisateur, et un `identifiant` qui sert de clé au
+  signalement.
+- **Modifié :** cinq corrections, dont trois portent directement sur la
+  véracité. (1) L'IA proposait de laisser le modèle **écrire du SQL** exécuté
+  ensuite par le serveur (« text-to-SQL, c'est plus souple ») : refusé
+  catégoriquement — surface d'injection maximale (pénalité P8) et le modèle
+  invente des colonnes inexistantes dès que la question sort du cadre. Les
+  outils exposent des paramètres typés, jamais du SQL. (2) La résolution d'un
+  nom de compteur retenait le premier résultat : « Rachel » correspond à sept
+  compteurs, et le Vélobot répondait un chiffre exact pour un compteur choisi au
+  hasard — il renvoie désormais la liste des `candidats` et le prompt lui impose
+  de faire préciser. (3) Rien n'empêchait le modèle de répondre sans consulter
+  la base ; un garde-fou final remplace par le refus explicite toute réponse
+  contenant un chiffre alors qu'aucun outil n'a été appelé. (4) La `temperature`
+  par défaut (1) produisait des reformulations approximatives des chiffres
+  (« environ 170 000 » pour 170 375) : abaissée à 0,2. (5) Le corps d'erreur du
+  fournisseur était relayé au client — il peut contenir des détails de compte ;
+  journalisé côté serveur, le client reçoit 502, 503 (clé absente) ou 504
+  (délai dépassé).
+- **Rejeté :** injecter les données dans le prompt (« mets les totaux mensuels
+  dans le système, il n'aura pas besoin d'outils ») — 4 ans de comptages
+  horaires n'entrent dans aucune fenêtre de contexte, et un extrait forcerait le
+  modèle à extrapoler le reste, c'est-à-dire à halluciner. Rejeté aussi :
+  conserver les conversations en base « pour améliorer les réponses » — les
+  questions des visiteurs sont des données personnelles au sens de T6.5 ; le
+  suivi de conversation est assuré par un historique renvoyé par le client, le
+  serveur reste sans état. Rejeté enfin : `langchain` — une abstraction complète
+  pour six fonctions et un `fetch`, alors que nous devons pouvoir défendre
+  chaque ligne du mécanisme d'ancrage en démonstration.
+- **Prompt système retenu (T7.A.1)** — reproduit dans
+  `server/services/velobot.js`. Trois itérations ont été nécessaires :
+  1. *« Tu es un assistant sur les données cyclables de Montréal, réponds avec
+     précision. »* → inutilisable : le modèle répondait de mémoire, avec des
+     chiffres plausibles et faux (« environ 1,2 million de passages annuels sur
+     le REV Saint-Denis »), sans appeler un seul outil.
+  2. Ajout des interdictions vérifiables (« chaque chiffre doit provenir d'un
+     appel d'outil », refus imposé mot pour mot) et de la liste explicite des
+     données disponibles avec leurs bornes de dates : les outils sont dès lors
+     systématiquement appelés, et les questions hors périmètre (météo,
+     itinéraires) sont refusées.
+  3. Ajout de la règle sur la nature de la mesure : le modèle parlait de « la
+     piste la plus achalandée » alors que les passages sont mesurés par des
+     compteurs installés à des intersections. La confusion était invisible dans
+     les chiffres (ils étaient justes) mais fausse dans l'interprétation — le
+     prompt impose maintenant de nommer le compteur et de le dire.
+
 ## Revue critique
 
 ### [IA] Tests fonctionnels de la sécurité et du CRUD (Max)

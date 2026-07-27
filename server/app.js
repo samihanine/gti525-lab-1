@@ -7,9 +7,10 @@ import authRouter from "./routers/auth.js";
 import compteursRouter from "./routers/compteurs.js";
 import pistesRouter from "./routers/pistes.js";
 import poiRouter from "./routers/poi.js";
+import assistantRouter from "./routers/assistant.js";
 
 /**
- * Application Express de la dorsale MTL Vélo (phase 2), séparée du démarrage
+ * Application Express de la dorsale MTL Vélo, séparée du démarrage
  * (server/index.js) pour être testable avec supertest sans ouvrir de port.
  * Sert la frontale construite (dist/) et l'API REST sous /gti525/v1.
  */
@@ -28,6 +29,7 @@ app.use("/gti525/v1", authRouter);
 app.use("/gti525/v1", compteursRouter);
 app.use("/gti525/v1", pistesRouter);
 app.use("/gti525/v1", poiRouter);
+app.use("/gti525/v1", assistantRouter);
 
 // Toute autre URL sous /gti525 est une ressource API inconnue : 404 JSON,
 // jamais le index.html du retour SPA.

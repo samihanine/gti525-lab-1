@@ -113,6 +113,25 @@ const POINTS_DE_TERMINAISON = [
       "FeatureCollection ; avec populaireDebut/populaireFin, ajoute " +
       "periode et arrondissementsPopulaires (passages, compteurs, ratio)",
   },
+  {
+    methode: "POST",
+    chemin: "/assistant",
+    description:
+      "Pose une question en français au Vélobot. Les chiffres cités sont " +
+      "extraits de la base par appels d'outils : sans donnée, l'assistant " +
+      "refuse de répondre.",
+    corps: {
+      question: "3 à 1000 caractères",
+      historique: "facultatif : jusqu'à 6 messages { role, contenu } pour le suivi",
+    },
+    reponse: "{ identifiant, reponse, sources, ancree }",
+  },
+  {
+    methode: "POST",
+    chemin: "/assistant/signalement",
+    description: "Signale une réponse de l'assistant jugée fausse ou inappropriée.",
+    corps: { identifiant: "identifiant de la réponse", motif: "facultatif" },
+  },
 ];
 
 export function documentation(req, res) {
