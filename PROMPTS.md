@@ -959,6 +959,41 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
      les chiffres (ils étaient justes) mais fausse dans l'interprétation — le
      prompt impose maintenant de nommer le compteur et de le dire.
 
+### [IA] Vue conversationnelle branchée sur l'API (Sami)
+- **Prompt :** « Remplace la maquette de la page Assistant (phase 1, réponses
+  simulées par mots-clés) par un vrai échange avec `POST /assistant` : état
+  d'attente, gestion des erreurs, affichage des sources consultées, bouton de
+  signalement (T6.6) et questions de suivi. »
+- **Accepté :** un client d'API unique (`src/lib/api.js`) qui centralise l'URL de
+  base, le transport du jeton et la lecture du format `{ erreur }` — les modules
+  de `src/data` n'écrivent plus de `fetch` ; suppression complète de
+  `botResponses.js` (les 40 lignes de réponses simulées de la phase 1) ;
+  affichage sous chaque réponse des outils réellement consultés, traduits en
+  libellés lisibles, pour que l'utilisateur puisse aller vérifier le chiffre dans
+  les autres pages ; `aria-live` sur le fil de conversation.
+- **Modifié :** quatre points. (1) L'historique de conversation était conservé
+  côté serveur dans une `Map` indexée par identifiant de session : nous le
+  renvoyons depuis le client à chaque question — le serveur reste sans état et ne
+  stocke aucune question de visiteur (T6.5). Vérifié dans le navigateur : « Et en
+  juillet 2024 ? » après une question sur Berri1 conserve bien le compteur.
+  (2) Les questions suggérées étaient celles de la maquette, dont « Quelle a été
+  la piste la plus achalandée ? » et une référence au « Pont Jacques-Cartier » —
+  la première contredit la nature de la mesure (les passages sont comptés par
+  compteur), la seconde ne correspond à aucun compteur du jeu de données : les
+  suggestions sont désormais calibrées sur des questions auxquelles la base peut
+  effectivement répondre. (3) Le champ restait actif pendant l'appel, ce qui
+  permettait d'empiler des questions et de mélanger les réponses : envoi bloqué
+  tant que la précédente n'a pas abouti, et focus rendu au champ ensuite.
+  (4) L'erreur affichée était `error.toString()` — remplacée par le message du
+  serveur, qui distingue « serveur injoignable », 429 (trop de questions) et 503
+  (assistant non configuré).
+- **Rejeté :** appeler l'API d'OpenAI directement depuis le navigateur, comme le
+  proposait l'IA pour « éviter un aller-retour » — la clé serait alors dans le
+  paquet JavaScript livré, donc publique (pénalité P6), et surtout l'ancrage dans
+  la base deviendrait impossible. Rejeté aussi : un flux en continu (*streaming*)
+  des réponses — spectaculaire, mais il empêcherait le garde-fou de vérifier la
+  réponse complète avant affichage.
+
 ## Revue critique
 
 ### [IA] Tests fonctionnels de la sécurité et du CRUD (Max)
