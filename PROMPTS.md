@@ -896,6 +896,39 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   « limitation de débit simple ». Rejeté aussi : Redis comme magasin partagé —
   pertinent avec plusieurs instances, hors sujet pour un serveur unique.
 
+## Frontale
+
+### [IA] État de connexion partagé et pages d'inscription / connexion (Sami)
+- **Prompt :** « Implémente T5.1 : pages d'inscription et de connexion, un état de
+  connexion partagé par toute l'interface, et une barre de navigation qui s'y
+  adapte. Le jeton doit survivre à un rechargement. »
+- **Accepté :** un contexte React (`src/auth/AuthContext.jsx`) comme source unique
+  de l'état de session, jeton conservé dans `localStorage` puis **revalidé** au
+  démarrage par `GET /auth/moi` ; une seule vue pour les deux formulaires (le
+  mode change le libellé, le champ « nom » et l'appel), retour automatique à la
+  page d'où venait l'utilisateur après connexion.
+- **Modifié :** quatre points. (1) Le code généré lisait le contenu du jeton avec
+  `atob()` pour en extraire le courriel et l'afficher : c'est faire confiance à
+  une valeur que l'utilisateur peut réécrire, et un jeton expiré affichait une
+  session fantôme jusqu'au premier 401 — l'identité vient désormais de
+  `/auth/moi`, et un échec efface le jeton. (2) L'en-tête affichait « Connexion »
+  pendant cette vérification puis basculait : clignotement à chaque
+  rechargement — un état `verification` explicite affiche « Vérification de la
+  session… ». (3) `useState(localStorage.getItem(...))` était appelé à chaque
+  rendu dans la version proposée ; passé en initialisation paresseuse. (4) Les
+  boutons étaient des `<Button onClick={navigate}>` : une navigation doit être un
+  `<Link>` (ouverture dans un nouvel onglet, clic du milieu, lecture par un
+  lecteur d'écran) — les variantes visuelles du bouton sont réutilisées via
+  `buttonVariants`.
+- **Rejeté :** conserver le jeton dans une variable de module « pour éviter
+  `localStorage` et le risque XSS » — la session serait perdue à chaque
+  rechargement, ce que T5.1 suppose l'inverse ; le compromis est documenté dans
+  le fichier (un cookie `HttpOnly` protégerait mieux, mais le navigateur
+  n'ajoute pas seul l'en-tête `Authorization` que la dorsale attend). Rejeté
+  aussi : OAuth Google, permis par l'énoncé — il nous aurait fait dépendre d'un
+  service externe et d'un domaine déclaré pour la démonstration, sans rien
+  ajouter au sujet.
+
 ## Fonctionnalité conversationnelle
 
 ### [IA] Vélobot dorsal : outils SQL, ancrage et route POST /assistant (Sami)
