@@ -2,8 +2,10 @@ import { Table, THead, TBody, Tr, Th, Td } from "../../../components/ui/Table.js
 import SortableTh from "../../../components/common/SortableTh.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import Button from "../../../components/ui/Button.jsx";
-import { useSortableData } from "../../../hooks/useSortableData.js";
 
+// Les clés correspondent aux valeurs acceptées par le paramètre `tri` de
+// GET /compteurs : depuis la phase 3, le tri est effectué par la base (T5.3),
+// sinon un clic ne réordonnerait que les 20 lignes de la page affichée.
 const columns = [
   { key: "id", label: "ID" },
   { key: "nom", label: "Nom" },
@@ -12,12 +14,7 @@ const columns = [
   { key: "arrondissement", label: "Arrondissement" },
 ];
 
-export default function CountersTable({ rows, onShowMap, onShowPassages }) {
-  const { sorted, sortKey, sortDir, requestSort } = useSortableData(rows, {
-    key: "nom",
-    dir: "asc",
-  });
-
+export default function CountersTable({ rows, tri, ordre, onTri, onShowMap, onShowPassages }) {
   return (
     <Table>
       <caption className="sr-only">
@@ -30,16 +27,16 @@ export default function CountersTable({ rows, onShowMap, onShowPassages }) {
               key={c.key}
               label={c.label}
               sortKey={c.key}
-              activeKey={sortKey}
-              dir={sortDir}
-              onSort={requestSort}
+              activeKey={tri}
+              dir={ordre === "desc" ? "desc" : "asc"}
+              onSort={onTri}
             />
           ))}
           <Th>Actions</Th>
         </Tr>
       </THead>
       <TBody>
-        {sorted.map((c) => (
+        {rows.map((c) => (
           <Tr key={c.id}>
             <Td className="font-mono text-xs text-muted">{c.id}</Td>
             <Td className="font-medium">{c.nom}</Td>

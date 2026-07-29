@@ -929,6 +929,39 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   service externe et d'un domaine déclaré pour la démonstration, sans rien
   ajouter au sujet.
 
+### [IA] Recherche, tri et pagination délégués à l'API (Sami)
+- **Prompt :** « Implémente T5.3 : la recherche de compteurs et le filtrage des
+  points d'intérêt doivent passer par l'API et utiliser la pagination renvoyée
+  (Précédent / Suivant, Page X sur Y). Aujourd'hui la frontale charge la
+  collection entière et filtre en JavaScript. »
+- **Accepté :** un hook unique `useApi` (la ressource contient sa query string :
+  changer un filtre ou de page relance la requête), `chaineRequete` qui écarte
+  les filtres vides, différé de 300 ms sur les champs de recherche, et la
+  réutilisation du composant `Pagination` de la phase 2 — il affichait déjà
+  « Page X sur Y », seul le nombre de pages change de source (`total` renvoyé par
+  la base au lieu de la longueur du tableau local).
+- **Modifié :** cinq points, dont deux découverts en testant. (1) Le tableau des
+  compteurs triait ses lignes en JavaScript (`useSortableData`, phase 1) : avec
+  la pagination, un clic sur « Année » ne réordonnait plus que les 20 lignes de
+  la page affichée — résultat absurde et invisible à la relecture. Le tri est
+  donc passé à la dorsale (paramètres `tri` et `ordre`, colonnes en liste
+  blanche), et le hook local a été supprimé. (2) Le `ORDER BY` généré n'avait pas
+  de critère de départage : deux compteurs de même statut pouvaient changer de
+  place entre deux requêtes, et une même ligne apparaître sur deux pages — le nom
+  départage désormais les ex æquo. (3) `ORDER BY nom` triait par octets
+  (« Zone » avant « boulevard ») : `COLLATE NOCASE` ajouté. (4) Les cartes
+  n'affichaient plus que les 20 points de la page courante — une carte ne se
+  dessine pas par tranches : une requête distincte, émise seulement à l'ouverture
+  de la modale, récupère la collection filtrée complète (vérifié : 848 marqueurs).
+  (5) L'IA effaçait la liste pendant chaque chargement, ce qui faisait sauter la
+  mise en page à chaque frappe ; les données précédentes restent affichées
+  jusqu'à l'arrivée des nouvelles.
+- **Rejeté :** un défilement infini à la place de Précédent / Suivant — l'énoncé
+  demande explicitement « Page X sur Y ». Rejeté aussi : garder le filtrage
+  JavaScript « puisque 848 points tiennent en mémoire » — c'est précisément ce
+  que T5.3 supprime, et le compte affiché (`total`) doit venir de la base pour
+  rester juste quand la collection grandit par le CRUD.
+
 ## Fonctionnalité conversationnelle
 
 ### [IA] Vélobot dorsal : outils SQL, ancrage et route POST /assistant (Sami)

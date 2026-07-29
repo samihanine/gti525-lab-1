@@ -12,6 +12,37 @@ const COLONNES = "id, nom, statut, annee_implante, arrondissement, latitude, lon
 const stmtTrouver = db.prepare(`SELECT ${COLONNES} FROM compteurs WHERE id = ?`);
 
 /**
+ * Tris acceptés (T5.3) : le tableau de la frontale est triable colonne par
+ * colonne, or trier une page de 20 lignes déjà découpée par SQL ne trie qu'une
+ * tranche. Le tri part donc avec la requête.
+ *
+ * La table associe une clé publique à une expression SQL **constante** : aucune
+ * valeur venant du client n'entre dans la chaîne (pénalité P8), seule une clé
+ * validée par `z.enum` sert d'index. `COLLATE NOCASE` évite que « boulevard »
+ * passe après « Zone » (comparaison par octets par défaut dans SQLite).
+ */
+const TRIS = {
+  id: "id",
+  nom: "nom COLLATE NOCASE",
+  statut: "statut COLLATE NOCASE",
+  annee: "annee_implante",
+  arrondissement: "arrondissement COLLATE NOCASE",
+};
+
+export const TRIS_ACCEPTES = Object.keys(TRIS);
+
+/**
+ * Le nom départage les ex æquo : sans second critère, l'ordre de deux compteurs
+ * de même statut n'est pas garanti d'une requête à l'autre, et une même ligne
+ * pourrait apparaître sur deux pages successives (ou disparaître).
+ */
+function clauseOrderBy(tri, ordre) {
+  const sens = ordre === "desc" ? "DESC" : "ASC";
+  const critere = `${TRIS[tri]} ${sens}`;
+  return tri === "nom" ? `ORDER BY ${critere}` : `ORDER BY ${critere}, ${TRIS.nom} ASC`;
+}
+
+/**
  * Liste paginée et filtrée (T2.1). Renvoie { donnees, total } : `total` est le
  * nombre de compteurs correspondant aux filtres, avant pagination, et sert à
  * calculer le nombre de pages côté frontale.
@@ -20,7 +51,15 @@ const stmtTrouver = db.prepare(`SELECT ${COLONNES} FROM compteurs WHERE id = ?`)
  * liées. La requête est préparée à chaque appel parce que sa forme dépend des
  * filtres actifs — le coût est négligeable devant l'accès disque.
  */
-export function lister({ nom, arrondissement, implantation, page, limite }) {
+export function lister({
+  nom,
+  arrondissement,
+  implantation,
+  page,
+  limite,
+  tri = "nom",
+  ordre = "asc",
+}) {
   const conditions = [];
   const filtres = {};
 
@@ -46,7 +85,7 @@ export function lister({ nom, arrondissement, implantation, page, limite }) {
   const donnees = db
     .prepare(
       `SELECT ${COLONNES} FROM compteurs ${where}
-        ORDER BY nom
+        ${clauseOrderBy(tri, ordre)}
         LIMIT :limite OFFSET :decalage`,
     )
     .all({ ...filtres, limite, decalage: (page - 1) * limite });

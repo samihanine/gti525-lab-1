@@ -5,6 +5,18 @@
  */
 const BASE = `${import.meta.env.BASE_URL}gti525/v1/`;
 
+/**
+ * Construit une query string en écartant les paramètres vides : un filtre non
+ * renseigné ne doit pas partir sous la forme `?nom=`, que la validation Zod de
+ * la dorsale refuserait (chaîne vide).
+ */
+export function chaineRequete(parametres) {
+  const utiles = Object.entries(parametres).filter(
+    ([, valeur]) => valeur !== undefined && valeur !== null && valeur !== "",
+  );
+  return new URLSearchParams(utiles).toString();
+}
+
 /** Erreur portant le statut HTTP, pour que l'appelant distingue 401, 404, 429… */
 export class ErreurApi extends Error {
   constructor(message, statut) {

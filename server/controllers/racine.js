@@ -42,6 +42,8 @@ const POINTS_DE_TERMINAISON = [
       nom: "recherche textuelle sur le nom du compteur",
       arrondissement: "nom exact de l'arrondissement",
       implantation: "année minimale d'implantation",
+      tri: "id, nom, statut, annee ou arrondissement (défaut : nom)",
+      ordre: "asc ou desc (défaut : asc)",
     },
     reponse: "{ donnees, total, page, limite }",
   },

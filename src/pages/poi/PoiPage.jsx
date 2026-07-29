@@ -1,19 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import PageHeader from "../../components/common/PageHeader.jsx";
 import DataPageLayout from "../../components/layout/DataPageLayout.jsx";
 import FilterPanel from "../../components/layout/FilterPanel.jsx";
 import DataState from "../../components/common/DataState.jsx";
 import Pagination from "../../components/common/Pagination.jsx";
 import MarkersMapModal from "../../components/common/MarkersMapModal.jsx";
-import { usePoi } from "../../data/poi.js";
+import { usePoi, usePoiPourCarte } from "../../data/poi.js";
 import { useTerritoires } from "../../data/territoires.js";
+import { useValeurDifferee } from "../../hooks/useValeurDifferee.js";
 import PoiTable from "./components/PoiTable.jsx";
 import PoiFilters from "./components/PoiFilters.jsx";
 
-const PAGE_SIZE = 20;
-
 export default function PoiPage() {
-  const { data: poi, loading, error } = usePoi();
   const { data: territoires } = useTerritoires();
 
   const [query, setQuery] = useState("");
@@ -22,29 +20,23 @@ export default function PoiPage() {
   const [page, setPage] = useState(1);
   const [poiCarte, setPoiCarte] = useState(null);
 
-  const types = useMemo(
-    () => (poi ? [...new Set(poi.map((p) => p.type))].sort() : []),
-    [poi],
-  );
+  // La recherche part une fois la frappe terminée : un appel par caractère
+  // saturerait la limitation de débit de la dorsale.
+  const recherche = useValeurDifferee(query);
 
-  const filtered = useMemo(() => {
-    if (!poi) return [];
-    const q = query.trim().toLowerCase();
-    return poi.filter(
-      (p) =>
-        (!q || p.nom.toLowerCase().includes(q)) &&
-        (!type || p.type === type) &&
-        (!arrondissement || p.arrondissement === arrondissement),
-    );
-  }, [poi, query, type, arrondissement]);
+  const filtres = { nom: recherche, type, arrondissement };
+  const { donnees, chargement, erreur } = usePoi({ page, ...filtres });
+  const carte = usePoiPourCarte({ actif: Boolean(poiCarte), ...filtres });
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pageCount);
-  const pageRows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  // La suppression d'un point peut vider la dernière page : on recule d'une page
+  // plutôt que d'afficher un tableau vide.
+  useEffect(() => {
+    if (donnees && page > donnees.pages) setPage(donnees.pages);
+  }, [donnees, page]);
 
   function update(setter) {
-    return (value) => {
-      setter(value);
+    return (valeur) => {
+      setter(valeur);
       setPage(1);
     };
   }
@@ -70,7 +62,7 @@ export default function PoiPage() {
               onQuery={update(setQuery)}
               type={type}
               onType={update(setType)}
-              types={types}
+              types={donnees?.types ?? []}
               arrondissement={arrondissement}
               onArrondissement={update(setArrondissement)}
               territoires={territoires ?? []}
@@ -79,17 +71,16 @@ export default function PoiPage() {
           </FilterPanel>
         }
       >
-        <DataState loading={loading} error={error} label="points d'intérêt">
-          {poi && (
+        <DataState loading={chargement && !donnees} error={erreur} label="points d'intérêt">
+          {donnees && (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-muted" role="status" aria-live="polite">
-                {filtered.length} point{filtered.length > 1 ? "s" : ""} d'intérêt
-                {filtered.length !== poi.length && ` sur ${poi.length}`}
+                {donnees.total} point{donnees.total > 1 ? "s" : ""} d'intérêt
               </p>
-              {pageRows.length > 0 ? (
+              {donnees.lignes.length > 0 ? (
                 <>
-                  <PoiTable rows={pageRows} onShowMap={setPoiCarte} />
-                  <Pagination page={current} pageCount={pageCount} onPage={setPage} />
+                  <PoiTable rows={donnees.lignes} onShowMap={setPoiCarte} />
+                  <Pagination page={page} pageCount={donnees.pages} onPage={setPage} />
                 </>
               ) : (
                 <p className="rounded-lg border border-border bg-surface p-6 text-muted">
@@ -104,7 +95,7 @@ export default function PoiPage() {
       {poiCarte && (
         <MarkersMapModal
           title="Carte des points d'intérêt"
-          points={filtered}
+          points={carte.donnees ?? []}
           highlightId={poiCarte.id}
           onClose={() => setPoiCarte(null)}
         />

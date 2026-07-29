@@ -334,6 +334,22 @@ test("la validation par type refuse les corps incomplets ou aberrants", async ()
   assert.equal(typeInconnu.status, 400);
 });
 
+test("GET /compteurs délègue le tri à la base et refuse une colonne inconnue", async () => {
+  const decroissant = await request(app).get("/gti525/v1/compteurs?tri=id&ordre=desc&limite=10");
+  assert.equal(decroissant.status, 200);
+  const ids = decroissant.body.donnees.map((c) => c.id);
+  assert.deepEqual(ids, [...ids].sort((a, b) => b - a));
+
+  // Le tri par défaut reste le nom, quelle que soit la page demandée.
+  const parDefaut = await request(app).get("/gti525/v1/compteurs?limite=5");
+  const noms = parDefaut.body.donnees.map((c) => c.nom);
+  assert.deepEqual(noms, [...noms].sort((a, b) => a.localeCompare(b, "fr")));
+
+  // Une colonne non prévue est refusée : elle serait interpolée dans le ORDER BY.
+  const inconnu = await request(app).get("/gti525/v1/compteurs?tri=mot_de_passe_hash");
+  assert.equal(inconnu.status, 400);
+});
+
 // --- Assistant conversationnel -----------------------------------------------
 // Les cas testés ici s'arrêtent avant l'appel au fournisseur de LLM : la suite
 // reste hors ligne, déterministe et gratuite. La qualité des réponses du

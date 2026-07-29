@@ -25,6 +25,14 @@ const listeQuerySchema = z.object({
     .min(1900, "implantation doit être une année plausible.")
     .max(2100, "implantation doit être une année plausible.")
     .optional(),
+  // Tri délégué à SQL (T5.3) : trier côté frontale ne trierait que la page
+  // courante. Seules les clés connues du modèle sont acceptées.
+  tri: z
+    .enum(compteurs.TRIS_ACCEPTES, {
+      error: `tri doit valoir : ${compteurs.TRIS_ACCEPTES.join(", ")}.`,
+    })
+    .default("nom"),
+  ordre: z.enum(["asc", "desc"], { error: "ordre doit valoir asc ou desc." }).default("asc"),
 });
 
 export function listerCompteurs(req, res) {
