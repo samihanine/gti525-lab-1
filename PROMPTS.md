@@ -962,6 +962,40 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   que T5.3 supprime, et le compte affiché (`total`) doit venir de la base pour
   rester juste quand la collection grandit par le CRUD.
 
+### [IA] CRUD des points d'intérêt depuis l'interface (Sami)
+- **Prompt :** « Implémente T5.2 : modales d'ajout, de modification et de
+  suppression d'un point d'intérêt, avec un formulaire dont les champs s'adaptent
+  au type choisi. Les actions n'apparaissent que pour une session ouverte. »
+- **Accepté :** réutilisation de la modale accessible du système de composants de
+  la phase 1 (focus piégé, fermeture par Échap), une table
+  `CHAMP_DU_TYPE` qui décrit le champ propre à chaque type — le formulaire suit
+  ainsi exactement l'union discriminée de la dorsale, un seul endroit à modifier
+  pour ajouter un type ; liste des types acceptés lue dans la réponse de l'API
+  plutôt que recopiée ; relecture de la liste depuis la base après chaque
+  écriture, et message de confirmation.
+- **Modifié :** quatre points. (1) Le formulaire envoyait tous les champs quel que
+  soit le type (`places: ""` avec une fontaine) : la dorsale répondait 400 alors
+  que la saisie était correcte — seul le champ du type choisi est transmis.
+  (2) La modification préremplissait les champs avec les valeurs du tableau, où
+  les valeurs absentes sont affichées « — » : un PUT enregistrait littéralement
+  le tiret comme intersection. (3) L'IA mettait à jour la liste localement après
+  une écriture (« optimistic update ») : l'affichage divergeait alors du contenu
+  réel de la base dès qu'une validation serveur ajustait une valeur — la liste
+  est relue. (4) La suppression était déclenchée directement par le bouton du
+  tableau ; une confirmation explicite a été ajoutée, la suppression étant
+  définitive côté base.
+- **Rejeté :** afficher « Modifier » et « Supprimer » à tous et laisser le 401
+  faire foi — un bouton qui échoue toujours est une mauvaise interface, et T5.1
+  demande justement que ces boutons ne soient visibles qu'authentifié (la
+  protection réelle reste évidemment côté serveur : masquer un bouton ne protège
+  rien). Rejeté aussi : un PATCH pour ne renvoyer que les champs modifiés — la
+  dorsale expose un PUT (remplacement), et mélanger les deux sémantiques pour une
+  seule ressource compliquerait la démonstration.
+- **Cycle vérifié dans le navigateur :** ajout d'un atelier (848 → 849 points),
+  recherche, modification du nom, refus des coordonnées de Paris
+  (« La latitude doit se situer dans la région de Montréal. »), suppression et
+  retour à 848 — sans erreur dans la console.
+
 ## Fonctionnalité conversationnelle
 
 ### [IA] Vélobot dorsal : outils SQL, ancrage et route POST /assistant (Sami)
