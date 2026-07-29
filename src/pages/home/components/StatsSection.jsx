@@ -7,7 +7,7 @@ export default function StatsSection() {
   const reseau = useReseauGeo();
   const compteurs = useNombreDeCompteurs();
 
-  const stats = reseau.data ? computeGeoStats(reseau.data) : null;
+  const stats = reseau.donnees ? computeGeoStats(reseau.donnees.features) : null;
   const segments = stats ? formatNumber(stats.count) : "…";
   const longueur = stats ? formatKm(stats.lengthM) : "…";
   const nbCompteurs = compteurs.donnees != null ? formatNumber(compteurs.donnees) : "…";

@@ -1,5 +1,6 @@
 import Field from "../../../components/ui/Field.jsx";
 import Checkbox from "../../../components/ui/Checkbox.jsx";
+import Input from "../../../components/ui/Input.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import ArrondissementSelect from "../../../components/common/ArrondissementSelect.jsx";
 import ArrondissementMap from "../../../components/common/ArrondissementMap.jsx";
@@ -18,6 +19,11 @@ export default function NetworkFilters({
   arrondissement,
   onArrondissement,
   territoires,
+  debut,
+  fin,
+  onDebut,
+  onFin,
+  periodeIncomplete,
   onReset,
 }) {
   return (
@@ -79,6 +85,38 @@ export default function NetworkFilters({
             territoires={territoires}
           />
           <ArrondissementMap value={arrondissement} onChange={onArrondissement} />
+        </div>
+      </Field>
+
+      {/* T5.4 : dès que les deux dates sont renseignées, la carte ne montre plus
+          que les pistes des arrondissements les plus fréquentés sur la période. */}
+      <Field label="Pistes populaires sur une période">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="reseau-debut" className="text-sm text-muted">
+            Du
+          </label>
+          <Input
+            id="reseau-debut"
+            type="date"
+            value={debut}
+            max={fin || undefined}
+            onChange={(e) => onDebut(e.target.value)}
+          />
+          <label htmlFor="reseau-fin" className="text-sm text-muted">
+            Au
+          </label>
+          <Input
+            id="reseau-fin"
+            type="date"
+            value={fin}
+            min={debut || undefined}
+            onChange={(e) => onFin(e.target.value)}
+          />
+          <p className="text-xs text-muted">
+            {periodeIncomplete
+              ? "Renseignez les deux dates pour afficher les pistes populaires."
+              : "Laissez vide pour afficher tout le réseau."}
+          </p>
         </div>
       </Field>
 

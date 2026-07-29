@@ -996,6 +996,35 @@ itérations et les échecs constatés du Vélobot (T7.A.1).
   (« La latitude doit se situer dans la région de Montréal. »), suppression et
   retour à 848 — sans erreur dans la console.
 
+### [IA] Pistes populaires déclenchées par les champs de date (Sami)
+- **Prompt :** « Implémente T5.4 : deux champs de date dans les filtres du
+  “Réseau cyclable” qui déclenchent l'affichage des pistes les plus populaires
+  via /pistes?populaireDebut=…&populaireFin=…. Le classement renvoyé doit être
+  visible. »
+- **Accepté :** deux `<input type="date">` (le format natif est déjà le YYYY-MM-DD
+  attendu par l'API depuis la phase 3), requête émise seulement quand les deux
+  bornes sont renseignées, `min`/`max` croisés entre les deux champs, et un
+  panneau `PopularSummary` qui affiche le classement avec les chiffres du calcul
+  (passages, nombre de compteurs, rapport) plutôt qu'un simple palmarès.
+- **Modifié :** trois points. (1) La carte affichait le palmarès mais gardait
+  l'ensemble du réseau : l'IA ignorait que la réponse contient déjà les pistes
+  restreintes aux arrondissements retenus — la carte se redessine désormais sur
+  les features reçues (vérifié : 710 pistes pour l'été 2024 contre 9 485 au
+  total). (2) Le filtre d'arrondissement de cette vue comparait encore
+  `NOM_ARR_VILLE_DESC` du GeoJSON avec une normalisation maison des tirets
+  (contournement de la phase 2) : il passe au paramètre `arrondissement` de
+  l'API, qui s'appuie sur le rattachement spatial calculé à l'import — une piste
+  à cheval sur deux arrondissements ressort maintenant pour les deux. (3) Une
+  seule date renseignée envoyait une requête que la dorsale refuse (400) et la
+  carte se vidait sans explication : aucune requête n'est émise, et le panneau
+  indique qu'il manque une borne.
+- **Rejeté :** un bouton « Appliquer » à côté des champs de date, comme proposé —
+  les autres filtres de la vue s'appliquent en direct, une exception serait
+  incohérente ; le déclenchement à deux dates valides suffit. Rejeté aussi :
+  déduire la période des données disponibles pour préremplir les champs — un
+  chiffre affiché sans que l'utilisateur ait choisi sa période invite au
+  contresens, et l'énoncé demande une période saisie.
+
 ## Fonctionnalité conversationnelle
 
 ### [IA] Vélobot dorsal : outils SQL, ancrage et route POST /assistant (Sami)

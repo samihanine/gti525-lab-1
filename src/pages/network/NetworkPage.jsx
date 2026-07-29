@@ -6,37 +6,44 @@ import DataState from "../../components/common/DataState.jsx";
 import { useReseauGeo, computeGeoStats } from "../../data/reseau.js";
 import { useTerritoires } from "../../data/territoires.js";
 import { CATEGORIE_IDS } from "../../lib/categories.js";
-import { memeArrondissement } from "../../lib/arrondissements.js";
 import NetworkFilters from "./components/NetworkFilters.jsx";
 import NetworkMap from "./components/NetworkMap.jsx";
 import NetworkLegend from "./components/NetworkLegend.jsx";
 import NetworkSummary from "./components/NetworkSummary.jsx";
+import PopularSummary from "./components/PopularSummary.jsx";
 
 export default function NetworkPage() {
-  const { data: features, loading, error } = useReseauGeo();
   const { data: territoires } = useTerritoires();
 
   const [selectedCategories, setSelectedCategories] = useState(null);
   const [saison, setSaison] = useState("");
   const [arrondissement, setArrondissement] = useState("");
+  const [debut, setDebut] = useState("");
+  const [fin, setFin] = useState("");
+
+  // Les deux bornes sont exigées ensemble par l'API : une seule date renseignée
+  // ne déclenche donc aucune requête, mais l'interface l'explique (T5.4).
+  const periodeComplete = Boolean(debut && fin);
+
+  const { donnees, chargement, erreur } = useReseauGeo({
+    arrondissement,
+    populaireDebut: periodeComplete ? debut : undefined,
+    populaireFin: periodeComplete ? fin : undefined,
+  });
 
   // Toutes les catégories cochées par défaut.
   const selected = selectedCategories ?? new Set(CATEGORIE_IDS);
 
+  // Ne restent côté frontale que les filtres qui portent sur des propriétés du
+  // GeoJSON d'origine ; l'arrondissement et la période sont traités par SQL.
   const filteredFeatures = useMemo(() => {
-    if (!features) return [];
-    return features.filter((f) => {
+    if (!donnees) return [];
+    return donnees.features.filter((f) => {
       if (!selected.has(f.categorie)) return false;
       if (saison === "4" && f.properties.SAISONS4 !== "Oui") return false;
-      if (
-        arrondissement &&
-        !memeArrondissement(f.properties.NOM_ARR_VILLE_DESC, arrondissement)
-      ) {
-        return false;
-      }
       return true;
     });
-  }, [features, selected, saison, arrondissement]);
+  }, [donnees, selected, saison]);
 
   const stats = useMemo(() => computeGeoStats(filteredFeatures), [filteredFeatures]);
 
@@ -53,6 +60,8 @@ export default function NetworkPage() {
     setSelectedCategories(new Set(CATEGORIE_IDS));
     setSaison("");
     setArrondissement("");
+    setDebut("");
+    setFin("");
   }
 
   return (
@@ -72,22 +81,37 @@ export default function NetworkPage() {
               arrondissement={arrondissement}
               onArrondissement={setArrondissement}
               territoires={territoires ?? []}
+              debut={debut}
+              fin={fin}
+              onDebut={setDebut}
+              onFin={setFin}
+              periodeIncomplete={Boolean(debut) !== Boolean(fin)}
               onReset={reset}
             />
           </FilterPanel>
         }
       >
-        <DataState loading={loading} error={error} label="pistes du réseau">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">
-                Carte du réseau
-              </h2>
-              <NetworkLegend />
+        <DataState
+          loading={chargement && !donnees}
+          error={erreur}
+          label="pistes du réseau"
+        >
+          {donnees && (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-foreground">Carte du réseau</h2>
+                <NetworkLegend />
+              </div>
+              {donnees.periode && (
+                <PopularSummary
+                  periode={donnees.periode}
+                  classement={donnees.arrondissementsPopulaires}
+                />
+              )}
+              <NetworkMap features={filteredFeatures} />
+              <NetworkSummary stats={stats} />
             </div>
-            <NetworkMap features={filteredFeatures} />
-            <NetworkSummary stats={stats} />
-          </div>
+          )}
         </DataState>
       </DataPageLayout>
     </>

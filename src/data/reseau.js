@@ -1,20 +1,31 @@
-import { useDataset } from "../hooks/useDataset.js";
+import { useApi } from "../hooks/useApi.js";
+import { chaineRequete } from "../lib/api.js";
 import { categoriser } from "../lib/categories.js";
 
 /**
- * Réseau cyclable, servi par l'API dorsale (phase 2) : GET /gti525/v1/pistes
- * renvoie le GeoJSON complet, source unique — la carte trace ses segments et
- * les statistiques sont calculées sur les mêmes features. Les segments sont
- * catégorisés selon l'annexe 1 au chargement.
+ * Réseau cyclable : GET /gti525/v1/pistes. Source unique — la carte trace ses
+ * segments et les statistiques sont calculées sur les mêmes features.
+ *
+ * L'arrondissement est filtré par la base, via la table de liaison construite à
+ * l'import (une piste à cheval sur deux arrondissements ressort pour les deux).
+ * Les catégories et l'accessibilité 4 saisons restent filtrées côté frontale :
+ * ce sont des cases à cocher multiples, et la propriété `SAISONS4` vient du
+ * GeoJSON d'origine.
  */
-function parseReseauGeo(text) {
-  return JSON.parse(text)
-    .features.map((f) => ({ ...f, categorie: categoriser(f.properties) }))
-    .filter((f) => f.categorie);
+function parseReseau(reponse) {
+  return {
+    features: reponse.features
+      .map((f) => ({ ...f, categorie: categoriser(f.properties) }))
+      .filter((f) => f.categorie),
+    // Présents seulement quand la période des « pistes populaires » est demandée.
+    periode: reponse.periode ?? null,
+    arrondissementsPopulaires: reponse.arrondissementsPopulaires ?? null,
+  };
 }
 
-export function useReseauGeo() {
-  return useDataset("gti525/v1/pistes", parseReseauGeo);
+export function useReseauGeo({ arrondissement, populaireDebut, populaireFin } = {}) {
+  const requete = chaineRequete({ arrondissement, populaireDebut, populaireFin });
+  return useApi(`pistes${requete ? `?${requete}` : ""}`, parseReseau);
 }
 
 /** Agrège des segments GeoJSON : total, longueur cumulée et détail par catégorie. */
