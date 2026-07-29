@@ -11,11 +11,14 @@ import {
   poserQuestion,
 } from "../../data/assistant.js";
 
+// T6.4 : l'interface doit dire explicitement que les réponses sont générées, et
+// jusqu'où va la garantie — les chiffres viennent de la base, la rédaction non.
 const INTRO =
   "Posez vos questions sur les données du réseau cyclable montréalais : passages " +
-  "des compteurs, longueur des voies, points d'intérêt. Chaque chiffre cité est " +
-  "extrait de la base au moment de la réponse ; si la donnée n'existe pas, " +
-  "l'assistant le dit plutôt que d'inventer.";
+  "des compteurs, longueur des voies, points d'intérêt. Les réponses sont " +
+  "générées par un modèle de langage, mais chaque chiffre cité est extrait de la " +
+  "base au moment de la réponse : si la donnée n'existe pas, l'assistant le dit " +
+  "plutôt que de l'inventer. Vous pouvez signaler toute réponse douteuse.";
 
 /**
  * Questions d'exemple. Elles sont volontairement calibrées sur ce que la base

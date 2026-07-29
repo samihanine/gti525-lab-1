@@ -2,9 +2,9 @@ import PageHeader from "../../components/common/PageHeader.jsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card.jsx";
 
 const team = [
-  { nom: "Sami Hanine", role: "Squelette, navigation et thème (T1)" },
-  { nom: "Maissane T.", role: "Chargement et affichage des données (T2)" },
-  { nom: "Max Chmt", role: "Tri, filtres, responsive et accessibilité (T3)" },
+  { nom: "Maissane T.", role: "Base de données, API paginée et requête géospatiale" },
+  { nom: "Max Chmt", role: "Authentification, secrets, routes protégées et tests" },
+  { nom: "Sami Hanine", role: "Frontale, états de connexion et assistant Vélobot" },
 ];
 
 export default function AboutPage() {
@@ -51,12 +51,20 @@ export default function AboutPage() {
                 design system maison (cva)
               </li>
               <li>
-                <span className="font-medium text-foreground">Données :</span> CSV/JSON
-                chargés côté client
+                <span className="font-medium text-foreground">Cartes et graphiques :</span>{" "}
+                Leaflet, Chart.js
               </li>
               <li>
-                <span className="font-medium text-foreground">À venir :</span> Leaflet,
-                Node/Express, assistant (phases 2-3)
+                <span className="font-medium text-foreground">Dorsale :</span> Node.js,
+                Express, SQLite, validation Zod
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Sécurité :</span> mots de
+                passe hachés (bcrypt), jetons JWT signés
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Vélobot :</span> modèle de
+                langage appelé côté serveur, réponses ancrées sur la base
               </li>
             </ul>
           </CardContent>
@@ -72,8 +80,9 @@ export default function AboutPage() {
               <span className="font-medium text-foreground">
                 GTI525 — Technologies de développement Internet
               </span>{" "}
-              (ÉTS). La phase 1 couvre la conception de la frontale : structure des
-              pages, navigation, affichage des données et accessibilité.
+              (ÉTS), en trois phases : conception de la frontale, puis
+              cartographie et API dorsale, et enfin sécurité — comptes, jetons,
+              routes protégées — avec l'assistant conversationnel Vélobot.
             </p>
           </CardContent>
         </Card>
